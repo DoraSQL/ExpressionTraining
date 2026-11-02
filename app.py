@@ -33,52 +33,268 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    /* 主體字型與配色微調 */
+    /* ========================================================================= */
+    /* 🎨 雙模色彩變數系統（完美支援淺色與深色主題） */
+    /* ========================================================================= */
+    :root {
+        --card-bg: #ffffff;
+        --card-border: #e9ecef;
+        --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.03);
+        --text-primary: #2f3542;
+        --text-secondary: #57606f;
+        --text-muted: #747d8c;
+        --npc-bg: #fff0f3;
+        --npc-border: #ff4757;
+        --npc-text: #2f3542;
+        --user-bg: #f1f2f6;
+        --user-border: #2ed573;
+        --user-text: #2f3542;
+        --feedback-bg: #f8f9fa;
+        --feedback-border: #ffa502;
+        --feedback-text: #2f3542;
+        --magic-bg: #e8f7ee;
+        --magic-border: #2ed573;
+        --magic-text: #1b4332;
+        --magic-quote: #05825d;
+        --magic-sub: #57606f;
+        --tip-bg: #fffdfa;
+        --tip-border: #ff9f43;
+        --tip-text: #2f3542;
+        --tip-title: #d35400;
+        --victory-bg: linear-gradient(135deg, #e8f7ee, #d1f2db);
+        --victory-border: #2ed573;
+        --victory-title: #2ed573;
+        --victory-text: #2f3542;
+        --victory-sub: #57606f;
+        --badge-default-bg: #f1f2f6;
+        --badge-default-text: #747d8c;
+    }
+
+    /* 🌙 深色模式（適應系統 prefers-color-scheme 與 Streamlit 深色主題） */
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --card-bg: #1e222d;
+            --card-border: #333945;
+            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+            --text-primary: #f1f2f6;
+            --text-secondary: #ced6e0;
+            --text-muted: #a4b0be;
+            --npc-bg: #2d1822;
+            --npc-border: #ff6b81;
+            --npc-text: #ffeef2;
+            --user-bg: #16241d;
+            --user-border: #2ed573;
+            --user-text: #e8f7ee;
+            --feedback-bg: #28241b;
+            --feedback-border: #ffa502;
+            --feedback-text: #fff6e5;
+            --magic-bg: #132a1d;
+            --magic-border: #2ed573;
+            --magic-text: #e8f7ee;
+            --magic-quote: #2ed573;
+            --magic-sub: #a4b0be;
+            --tip-bg: #262118;
+            --tip-border: #ff9f43;
+            --tip-text: #fff3e0;
+            --tip-title: #ffa502;
+            --victory-bg: linear-gradient(135deg, #132a1d, #1b3a29);
+            --victory-border: #2ed573;
+            --victory-title: #2ed573;
+            --victory-text: #f1f2f6;
+            --victory-sub: #ced6e0;
+            --badge-default-bg: #2f3640;
+            --badge-default-text: #ced6e0;
+        }
+    }
+
+    /* 支援 Streamlit 強制深色主題屬性 (手動於 Streamlit 設定切換時保證生效) */
+    [data-theme="dark"],
+    [data-testid="stAppViewContainer"][data-theme="dark"],
+    .stApp[data-theme="dark"] {
+        --card-bg: #1e222d;
+        --card-border: #333945;
+        --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+        --text-primary: #f1f2f6;
+        --text-secondary: #ced6e0;
+        --text-muted: #a4b0be;
+        --npc-bg: #2d1822;
+        --npc-border: #ff6b81;
+        --npc-text: #ffeef2;
+        --user-bg: #16241d;
+        --user-border: #2ed573;
+        --user-text: #e8f7ee;
+        --feedback-bg: #28241b;
+        --feedback-border: #ffa502;
+        --feedback-text: #fff6e5;
+        --magic-bg: #132a1d;
+        --magic-border: #2ed573;
+        --magic-text: #e8f7ee;
+        --magic-quote: #2ed573;
+        --magic-sub: #a4b0be;
+        --tip-bg: #262118;
+        --tip-border: #ff9f43;
+        --tip-text: #fff3e0;
+        --tip-title: #ffa502;
+        --victory-bg: linear-gradient(135deg, #132a1d, #1b3a29);
+        --victory-border: #2ed573;
+        --victory-title: #2ed573;
+        --victory-text: #f1f2f6;
+        --victory-sub: #ced6e0;
+        --badge-default-bg: #2f3640;
+        --badge-default-text: #ced6e0;
+    }
+
+    /* ========================================================================= */
+    /* 🏷️ 核心元件樣式定義 */
+    /* ========================================================================= */
     .main-title {
         font-size: 2.2rem;
         font-weight: 800;
         color: #ff6b81;
         margin-bottom: 0.2rem;
+        word-break: break-word;
     }
     .sub-title {
         font-size: 1.05rem;
-        color: #57606f;
+        color: var(--text-secondary);
         margin-bottom: 1.2rem;
+        word-break: break-word;
+        line-height: 1.5;
     }
     .stCard {
-        background-color: #f8f9fa;
+        background-color: var(--card-bg);
+        color: var(--text-primary);
         border-radius: 14px;
         padding: 1.2rem;
-        border: 1px solid #e9ecef;
-        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        border: 1px solid var(--card-border);
+        box-shadow: var(--card-shadow);
         margin-bottom: 1rem;
+        word-break: break-word;
+    }
+    .stCard h4, .stCard p, .stCard span, .stCard div {
+        color: var(--text-primary);
     }
     .npc-box {
-        background-color: #fff0f3;
-        border-left: 5px solid #ff4757;
+        background-color: var(--npc-bg);
+        color: var(--npc-text);
+        border-left: 5px solid var(--npc-border);
         padding: 1rem;
         border-radius: 8px;
         margin: 1rem 0;
+        word-break: break-word;
+    }
+    .npc-box b, .npc-box span, .npc-box p, .npc-box h4 {
+        color: var(--npc-text);
+    }
+    .user-box {
+        background-color: var(--user-bg);
+        color: var(--user-text);
+        border-left: 5px solid var(--user-border);
+        padding: 0.9rem;
+        border-radius: 8px;
+        margin: 0.8rem 0;
+        word-break: break-word;
+    }
+    .user-box b, .user-box span, .user-box p {
+        color: var(--user-text);
     }
     .mia-feedback {
-        background-color: #f1f2f6;
-        border-left: 5px solid #ffa502;
+        background-color: var(--feedback-bg);
+        color: var(--feedback-text);
+        border-left: 5px solid var(--feedback-border);
         padding: 1rem;
         border-radius: 8px;
         margin: 1rem 0;
+        word-break: break-word;
+    }
+    .mia-feedback b, .mia-feedback p, .mia-feedback span, .mia-feedback h4 {
+        color: var(--feedback-text);
     }
     .magic-box {
-        background-color: #e8f7ee;
-        border-left: 5px solid #2ed573;
+        background-color: var(--magic-bg);
+        color: var(--magic-text);
+        border-left: 5px solid var(--magic-border);
         padding: 1rem;
         border-radius: 8px;
         margin: 1rem 0;
+        word-break: break-word;
+    }
+    .magic-box b, .magic-box h4, .magic-box p {
+        color: var(--magic-text);
+    }
+    .magic-box .magic-quote {
+        color: var(--magic-quote);
+        font-weight: 600;
+    }
+    .magic-box small {
+        color: var(--magic-sub);
+    }
+    .tip-card {
+        background-color: var(--tip-bg);
+        color: var(--tip-text);
+        border: 1px solid var(--card-border);
+        border-left: 5px solid var(--tip-border);
+        border-radius: 12px;
+        padding: 1rem 1.2rem;
+        margin: 12px 0 16px 0;
+        word-break: break-word;
+    }
+    .tip-card h4 {
+        color: var(--tip-title) !important;
+    }
+    .tip-card p, .tip-card span, .tip-card div {
+        color: var(--tip-text);
+    }
+    .victory-card {
+        background: var(--victory-bg);
+        border: 2px solid var(--victory-border);
+        border-radius: 12px;
+        padding: 1.5rem;
+        text-align: center;
+        margin: 1.5rem 0;
+        color: var(--victory-text);
+        word-break: break-word;
+    }
+    .victory-card h2 {
+        color: var(--victory-title);
+    }
+    .victory-card h4, .victory-card p, .victory-card b {
+        color: var(--victory-text);
     }
     .counter-badge {
         font-weight: 700;
-        padding: 4px 10px;
+        padding: 6px 12px;
         border-radius: 20px;
         font-size: 0.9rem;
+        display: inline-block;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+
+    /* ========================================================================= */
+    /* 📱 手機螢幕 RWD 響應式優化（排版平滑自然，防擠壓） */
+    /* ========================================================================= */
+    @media (max-width: 768px) {
+        .main-title {
+            font-size: 1.7rem;
+        }
+        .sub-title {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+        .stCard, .npc-box, .user-box, .mia-feedback, .magic-box, .tip-card {
+            padding: 0.85rem;
+        }
+        [data-testid="stMetricValue"] {
+            font-size: 1.35rem !important;
+        }
+        [data-testid="stMetricLabel"] {
+            font-size: 0.82rem !important;
+        }
+        .counter-badge {
+            font-size: 0.82rem;
+            padding: 5px 10px;
+        }
     }
 </style>
 """, unsafe_allow_html=True)
@@ -344,9 +560,9 @@ if mode == "🎮 模式一：高情商闖關大冒險":
 
             # 美女貓貓回覆
             st.markdown(f"""
-            <div style="background-color: #f1f2f6; border-left: 5px solid #2ed573; padding: 0.9rem; border-radius: 8px; margin: 0.8rem 0;">
+            <div class="user-box">
                 <b>👑 美女貓貓的回答：</b><br>
-                <span style="font-size: 1.05rem; color: #2f3542;">{item['user_reply']}</span>
+                <span style="font-size: 1.05rem;">{item['user_reply']}</span>
             </div>
             """, unsafe_allow_html=True)
 
@@ -385,8 +601,8 @@ if mode == "🎮 模式一：高情商闖關大冒險":
                     st.markdown(f"""
                     <div class="magic-box">
                         <b>🪄 mia 貓的「魔法變身」神回覆：</b><br>
-                        <span style="color: #10ac84; font-weight: 600;">『{makeover.get('golden_version', '')}』</span><br>
-                        <small style="color: #57606f;">💡 為什麼更好：{makeover.get('why_better', '')}</small>
+                        <span class="magic-quote">『{makeover.get('golden_version', '')}』</span><br>
+                        <small>💡 為什麼更好：{makeover.get('why_better', '')}</small>
                     </div>
                     """, unsafe_allow_html=True)
             st.divider()
@@ -399,8 +615,8 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             current_npc_speech = chat_history[-1].get("next_npc_speech", "（等待接招...）")
 
         st.markdown(f"""
-        <div class="npc-box" style="border-left-color: #ff4757; background-color: #fff0f3;">
-            <h4>{current_level['npc_avatar']} {current_level['npc_name']}（第 {current_round} 回合出招）：</h4>
+        <div class="npc-box">
+            <h4 style="margin: 0; color: var(--npc-border);">{current_level['npc_avatar']} {current_level['npc_name']}（第 {current_round} 回合出招）：</h4>
             <p style="font-size: 1.15rem; font-weight: 500; margin-top: 8px;">
                 {current_npc_speech}
             </p>
@@ -494,13 +710,13 @@ if mode == "🎮 模式一：高情商闖關大冒險":
         st.balloons()
         avg_score = int(sum(h["eval_data"].get("overall_score", 85) for h in chat_history) / len(chat_history))
         st.markdown(f"""
-        <div style="background: linear-gradient(135deg, #e8f7ee, #d1f2db); border: 2px solid #2ed573; border-radius: 12px; padding: 1.5rem; text-align: center; margin: 1.5rem 0;">
-            <h2 style="color: #2ed573; margin-bottom: 0.5rem;">🎉 恭喜美女貓貓完勝通關！</h2>
-            <h4 style="color: #2f3542;">🏆 解鎖榮譽徽章：<b>{current_level['badge']}</b></h4>
-            <p style="font-size: 1.2rem; color: #57606f; margin-top: 10px;">
+        <div class="victory-card">
+            <h2 style="margin-bottom: 0.5rem;">🎉 恭喜美女貓貓完勝通關！</h2>
+            <h4>🏆 解鎖榮譽徽章：<b>{current_level['badge']}</b></h4>
+            <p style="font-size: 1.2rem; margin-top: 10px;">
                 全場 {total_rounds} 回合平均實力得分：<b style="color: #ff4757; font-size: 1.6rem;">{avg_score}</b> 分！
             </p>
-            <p style="color: #2f3542;"><b>{current_level['npc_name']}：</b>『{chat_history[-1].get('next_npc_speech', '跟妳聊天真的很愉快！')}』</p>
+            <p><b>{current_level['npc_name']}：</b>『{chat_history[-1].get('next_npc_speech', '跟妳聊天真的很愉快！')}』</p>
         </div>
         """, unsafe_allow_html=True)
 
@@ -571,8 +787,8 @@ else:
     st.markdown(f"""
     <div class="stCard">
         <h4>📋 題目情境：{st.session_state.get('current_title', '職場狀況題')}</h4>
-        <p style="color: #747d8c; font-size: 0.9rem;">原文篇幅：約 {story_len} 字（請在 150 字內抓出核心與對策）</p>
-        <p style="font-size: 1.05rem; line-height: 1.6; color: #2f3542; margin-top: 10px;">
+        <p style="color: var(--text-muted); font-size: 0.9rem;">原文篇幅：約 {story_len} 字（請在 150 字內抓出核心與對策）</p>
+        <p style="font-size: 1.05rem; line-height: 1.6; margin-top: 10px;">
             {story_text}
         </p>
     </div>
@@ -591,7 +807,7 @@ else:
 
     # 字數警示膠囊
     if current_chars == 0:
-        badge_style = "background-color: #f1f2f6; color: #747d8c;"
+        badge_style = "background-color: var(--badge-default-bg); color: var(--badge-default-text);"
         badge_text = "尚未輸入字數 (0 / 150 字)"
     elif is_overflow:
         badge_style = "background-color: #ff6b81; color: white;"
@@ -604,16 +820,16 @@ else:
 
     # 💡 輸入下方的長話短說指導原則卡片（直覺生活化，小學生也能懂的 150 字骨架指南）
     st.markdown("""
-    <div class="stCard" style="background: linear-gradient(135deg, #fffdfa 0%, #ffffff 100%); border-left: 5px solid #ff9f43; margin: 12px 0 16px 0; padding: 1rem 1.2rem;">
-        <h4 style="margin: 0 0 8px 0; color: #e67e22; font-size: 1.1rem; display: flex; align-items: center; gap: 6px;">
+    <div class="tip-card">
+        <h4 style="margin: 0 0 8px 0; font-size: 1.1rem; display: flex; align-items: center; gap: 6px;">
             💡 mia 貓的長話短說「保命三大心法」（150 字黃金骨架指南）：
         </h4>
-        <div style="font-size: 0.95rem; line-height: 1.7; color: #2f3542;">
+        <div style="font-size: 0.95rem; line-height: 1.7;">
             <p style="margin: 4px 0;"><b>1️⃣ 結論先行（火燒眉毛先講）：</b> 直接說「發生了什麼重大後果與危機」（例如：系統中斷，每分鐘損失數十萬）。不從盤古開天開場！</p>
             <p style="margin: 4px 0;"><b>2️⃣ 一句話直擊死結（講卡關原因）：</b> 點出當前最核心的卡關瓶頸（例如：備援切換需休假架構師授權）。不扯無關八卦與抱怨！</p>
             <p style="margin: 4px 0;"><b>3️⃣ 眼下最迫切的第一步（講當前行動）：</b> 說出最需要主管裁決或團隊立刻執行的下一步（例如：先取得緊急授權切換止血，會後再行究責）。</p>
-            <hr style="border: 0; border-top: 1px dashed #ffa502; margin: 8px 0;">
-            <p style="color: #d35400; font-size: 0.9rem; margin: 4px 0 0 0;">
+            <hr style="border: 0; border-top: 1px dashed var(--tip-border); margin: 8px 0;">
+            <p style="color: var(--tip-title); font-size: 0.9rem; margin: 4px 0 0 0;">
                 🐾 <b>mia 貓修剪小秘訣（贅字大掃除）：</b> 刪掉「基本上來說」、「我覺得可能」、「大家都知道」等心情描寫與空泛修飾，只留<b>【事實 ＋ 關鍵數據 ＋ 對策行動】</b>，哪怕字數超標也能神速修回 150 字！
             </p>
         </div>
@@ -708,10 +924,10 @@ else:
         st.markdown(f"""
         <div class="magic-box">
             <h4>🌟 mia 貓示範的滿分 150 字神總結：</h4>
-            <p style="font-size: 1.1rem; line-height: 1.6; color: #10ac84;">
+            <p style="font-size: 1.1rem; line-height: 1.6; color: var(--magic-quote); font-weight: 600;">
                 『{eval_res.get('perfect_150_demo', '')}』
             </p>
-            <hr style="border: 0; border-top: 1px dashed #2ed573; margin: 10px 0;">
+            <hr style="border: 0; border-top: 1px dashed var(--magic-border); margin: 10px 0;">
             <p><b>💡 長話短說必勝口訣：</b> {eval_res.get('secret_tip', '')}</p>
         </div>
         """, unsafe_allow_html=True)
