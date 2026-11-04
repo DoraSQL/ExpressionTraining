@@ -28,272 +28,284 @@ st.set_page_config(
     page_title="表達能力特訓 Agent 🐾",
     page_icon="🐾",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="auto"
 )
 
 st.markdown("""
 <style>
     /* ========================================================================= */
-    /* 🎨 雙模色彩變數系統（完美支援淺色與深色主題） */
+    /* 🧸 Clay.com 溫暖手作黏土設計系統（Claymorphism Design System） */
+    /* 核心哲學：奶油米白畫布、24px 糖果大圓角卡片、44px 曜石炭黑按鈕、精準對比 */
     /* ========================================================================= */
     :root {
-        --card-bg: #ffffff;
-        --card-border: #e9ecef;
-        --card-shadow: 0 4px 6px rgba(0, 0, 0, 0.03);
-        --text-primary: #2f3542;
-        --text-secondary: #57606f;
-        --text-muted: #747d8c;
-        --npc-bg: #fff0f3;
-        --npc-border: #ff4757;
-        --npc-text: #2f3542;
-        --user-bg: #f1f2f6;
-        --user-border: #2ed573;
-        --user-text: #2f3542;
-        --feedback-bg: #f8f9fa;
-        --feedback-border: #ffa502;
-        --feedback-text: #2f3542;
-        --magic-bg: #e8f7ee;
-        --magic-border: #2ed573;
-        --magic-text: #1b4332;
-        --magic-quote: #05825d;
-        --magic-sub: #57606f;
-        --tip-bg: #fffdfa;
-        --tip-border: #ff9f43;
-        --tip-text: #2f3542;
-        --tip-title: #d35400;
-        --victory-bg: linear-gradient(135deg, #e8f7ee, #d1f2db);
-        --victory-border: #2ed573;
-        --victory-title: #2ed573;
-        --victory-text: #2f3542;
-        --victory-sub: #57606f;
-        --badge-default-bg: #f1f2f6;
-        --badge-default-text: #747d8c;
+        --app-bg: #fffaf0;        /* 奶油暖紙畫布 {colors.canvas} */
+        --surface-soft: #faf5e8; /* 淺奶油底襯 {colors.surface-soft} */
+        --surface-card: #f5f0e0; /* 奶油卡片底色 {colors.surface-card} */
+        --surface-strong: #ebe6d6;
+        --ink: #0a0a0a;          /* 曜石深黑文字 {colors.ink} */
+        --body: #3a3a3a;         /* 內文深灰 {colors.body} */
+        --muted: #6a6a6a;        /* 次要文字 {colors.muted} */
+        --hairline: #e5e5e5;     /* 1px 邊框 {colors.hairline} */
+
+        /* 🍬 飽和單色糖果卡片（Clay 標誌性 6 色） */
+        --brand-peach: #ffb084;   /* 蜜桃暖橘 -> NPC 出招卡 */
+        --brand-ochre: #e8b94a;   /* 芥末赭黃 -> 通關錦囊 & 保命三大心法 */
+        --brand-teal: #1a3a3a;    /* 品牌深墨綠 -> 裁判評鑑成績單（配白字） */
+        --brand-pink: #ff4d8b;    /* 熱粉紅 -> 魔法變身示範 & 神總結 */
+        --brand-lavender: #b8a4ed;/* 薰衣草紫 -> 美女貓貓對話卡 */
+        --brand-mint: #a4d4c5;    /* 薄荷綠 -> 通關與徽章卡 */
+
+        /* 🔘 44px 頂級黑色主操作按鈕 */
+        --btn-primary-bg: #0a0a0a;
+        --btn-primary-hover: #1f1f1f;
+        --btn-primary-text: #ffffff;
+        --btn-secondary-bg: #fffaf0;
+        --btn-secondary-border: #e5e5e5;
+        --btn-secondary-text: #0a0a0a;
+
+        /* 圓角規模 */
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-xl: 24px;
+        --radius-pill: 9999px;
     }
 
-    /* 🌙 深色模式（適應系統 prefers-color-scheme 與 Streamlit 深色主題） */
-    @media (prefers-color-scheme: dark) {
-        :root {
-            --card-bg: #1e222d;
-            --card-border: #333945;
-            --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-            --text-primary: #f1f2f6;
-            --text-secondary: #ced6e0;
-            --text-muted: #a4b0be;
-            --npc-bg: #2d1822;
-            --npc-border: #ff6b81;
-            --npc-text: #ffeef2;
-            --user-bg: #16241d;
-            --user-border: #2ed573;
-            --user-text: #e8f7ee;
-            --feedback-bg: #28241b;
-            --feedback-border: #ffa502;
-            --feedback-text: #fff6e5;
-            --magic-bg: #132a1d;
-            --magic-border: #2ed573;
-            --magic-text: #e8f7ee;
-            --magic-quote: #2ed573;
-            --magic-sub: #a4b0be;
-            --tip-bg: #262118;
-            --tip-border: #ff9f43;
-            --tip-text: #fff3e0;
-            --tip-title: #ffa502;
-            --victory-bg: linear-gradient(135deg, #132a1d, #1b3a29);
-            --victory-border: #2ed573;
-            --victory-title: #2ed573;
-            --victory-text: #f1f2f6;
-            --victory-sub: #ced6e0;
-            --badge-default-bg: #2f3640;
-            --badge-default-text: #ced6e0;
-        }
+    /* 頁面畫布背景與全域字型 */
+    .stApp, [data-testid="stAppViewContainer"], [data-testid="stHeader"] {
+        background-color: var(--app-bg) !important;
+        color: var(--ink) !important;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
     }
 
-    /* 支援 Streamlit 強制深色主題屬性 (手動於 Streamlit 設定切換時保證生效) */
-    [data-theme="dark"],
-    [data-testid="stAppViewContainer"][data-theme="dark"],
-    .stApp[data-theme="dark"] {
-        --card-bg: #1e222d;
-        --card-border: #333945;
-        --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-        --text-primary: #f1f2f6;
-        --text-secondary: #ced6e0;
-        --text-muted: #a4b0be;
-        --npc-bg: #2d1822;
-        --npc-border: #ff6b81;
-        --npc-text: #ffeef2;
-        --user-bg: #16241d;
-        --user-border: #2ed573;
-        --user-text: #e8f7ee;
-        --feedback-bg: #28241b;
-        --feedback-border: #ffa502;
-        --feedback-text: #fff6e5;
-        --magic-bg: #132a1d;
-        --magic-border: #2ed573;
-        --magic-text: #e8f7ee;
-        --magic-quote: #2ed573;
-        --magic-sub: #a4b0be;
-        --tip-bg: #262118;
-        --tip-border: #ff9f43;
-        --tip-text: #fff3e0;
-        --tip-title: #ffa502;
-        --victory-bg: linear-gradient(135deg, #132a1d, #1b3a29);
-        --victory-border: #2ed573;
-        --victory-title: #2ed573;
-        --victory-text: #f1f2f6;
-        --victory-sub: #ced6e0;
-        --badge-default-bg: #2f3640;
-        --badge-default-text: #ced6e0;
+    /* 側邊欄背景 */
+    [data-testid="stSidebar"] {
+        background-color: var(--surface-soft) !important;
+        border-right: 1.5px solid var(--surface-strong) !important;
     }
 
-    /* ========================================================================= */
-    /* 🏷️ 核心元件樣式定義 */
-    /* ========================================================================= */
+    /* 標題系統 */
     .main-title {
-        font-size: 2.2rem;
+        font-size: 2.25rem;
         font-weight: 800;
-        color: #ff6b81;
-        margin-bottom: 0.2rem;
-        word-break: break-word;
+        color: var(--ink);
+        letter-spacing: -1px;
+        margin-bottom: 0.35rem;
+        line-height: 1.15;
     }
     .sub-title {
-        font-size: 1.05rem;
-        color: var(--text-secondary);
-        margin-bottom: 1.2rem;
-        word-break: break-word;
+        font-size: 0.96rem;
+        font-weight: 600;
+        color: var(--ink);
+        background: var(--surface-soft);
+        border: 1.5px solid var(--surface-strong);
+        border-left: 5px solid var(--brand-peach);
+        padding: 8px 18px;
+        border-radius: var(--radius-pill);
+        margin-bottom: 1.3rem;
+        display: inline-block;
         line-height: 1.5;
     }
+
+    /* 🍬 Clay 飽和糖果大圓角卡片系統（24px 圓角 + 觸感溫暖陰影） */
     .stCard {
-        background-color: var(--card-bg);
-        color: var(--text-primary);
-        border-radius: 14px;
-        padding: 1.2rem;
-        border: 1px solid var(--card-border);
-        box-shadow: var(--card-shadow);
-        margin-bottom: 1rem;
+        background-color: #ffffff;
+        color: var(--ink);
+        border-radius: var(--radius-xl);
+        padding: 1.4rem 1.6rem;
+        border: 1.5px solid var(--surface-strong);
+        box-shadow: 0 4px 16px rgba(10, 10, 10, 0.03);
+        margin-bottom: 1.1rem;
         word-break: break-word;
     }
-    .stCard h4, .stCard p, .stCard span, .stCard div {
-        color: var(--text-primary);
-    }
+
+    /* 🍑 蜜桃暖橘卡片：NPC 出招 */
     .npc-box {
-        background-color: var(--npc-bg);
-        color: var(--npc-text);
-        border-left: 5px solid var(--npc-border);
-        padding: 1rem;
-        border-radius: 8px;
-        margin: 1rem 0;
+        background-color: var(--brand-peach);
+        color: var(--ink);
+        border-radius: var(--radius-xl);
+        padding: 1.3rem 1.5rem;
+        margin: 0.9rem 0;
+        border: none;
+        box-shadow: 0 6px 20px rgba(255, 176, 132, 0.35);
         word-break: break-word;
     }
-    .npc-box b, .npc-box span, .npc-box p, .npc-box h4 {
-        color: var(--npc-text);
+    .npc-box b, .npc-box div {
+        color: var(--ink) !important;
     }
+
+    /* 🪻 薰衣草紫卡片：美女貓貓對話氣泡 */
     .user-box {
-        background-color: var(--user-bg);
-        color: var(--user-text);
-        border-left: 5px solid var(--user-border);
-        padding: 0.9rem;
-        border-radius: 8px;
+        background-color: var(--brand-lavender);
+        color: var(--ink);
+        border-radius: 20px;
+        padding: 1.1rem 1.4rem;
         margin: 0.8rem 0;
+        border: none;
+        box-shadow: 0 4px 14px rgba(184, 164, 237, 0.3);
         word-break: break-word;
     }
-    .user-box b, .user-box span, .user-box p {
-        color: var(--user-text);
+    .user-box b, .user-box div {
+        color: var(--ink) !important;
     }
-    .mia-feedback {
-        background-color: var(--feedback-bg);
-        color: var(--feedback-text);
-        border-left: 5px solid var(--feedback-border);
-        padding: 1rem;
-        border-radius: 8px;
-        margin: 1rem 0;
-        word-break: break-word;
-    }
-    .mia-feedback b, .mia-feedback p, .mia-feedback span, .mia-feedback h4 {
-        color: var(--feedback-text);
-    }
-    .magic-box {
-        background-color: var(--magic-bg);
-        color: var(--magic-text);
-        border-left: 5px solid var(--magic-border);
-        padding: 1rem;
-        border-radius: 8px;
-        margin: 1rem 0;
-        word-break: break-word;
-    }
-    .magic-box b, .magic-box h4, .magic-box p {
-        color: var(--magic-text);
-    }
-    .magic-box .magic-quote {
-        color: var(--magic-quote);
-        font-weight: 600;
-    }
-    .magic-box small {
-        color: var(--magic-sub);
-    }
+
+    /* 🌾 芥末赭黃卡片：通關錦囊與三大心法（邊寫邊看！） */
     .tip-card {
-        background-color: var(--tip-bg);
-        color: var(--tip-text);
-        border: 1px solid var(--card-border);
-        border-left: 5px solid var(--tip-border);
-        border-radius: 12px;
-        padding: 1rem 1.2rem;
-        margin: 12px 0 16px 0;
+        background-color: var(--brand-ochre);
+        color: var(--ink);
+        border-radius: var(--radius-xl);
+        padding: 1.3rem 1.5rem;
+        margin: 0.9rem 0;
+        border: none;
+        box-shadow: 0 6px 20px rgba(232, 185, 74, 0.35);
         word-break: break-word;
     }
-    .tip-card h4 {
-        color: var(--tip-title) !important;
+    .tip-card b, .tip-card p, .tip-card div {
+        color: var(--ink) !important;
     }
-    .tip-card p, .tip-card span, .tip-card div {
-        color: var(--tip-text);
+
+    /* 🌲 品牌深墨綠卡片：mia 貓裁決成績單（白字高對比） */
+    .mia-feedback {
+        background-color: var(--brand-teal);
+        color: #ffffff !important;
+        border-radius: var(--radius-xl);
+        padding: 1.3rem 1.5rem;
+        margin: 0.9rem 0;
+        border: none;
+        box-shadow: 0 6px 20px rgba(26, 58, 58, 0.25);
+        word-break: break-word;
     }
+    .mia-feedback b, .mia-feedback span, .mia-feedback div {
+        color: #ffffff !important;
+    }
+
+    /* 💖 熱粉紅卡片：魔法變身金句示範（白字搶眼） */
+    .magic-box {
+        background-color: var(--brand-pink);
+        color: #ffffff !important;
+        border-radius: var(--radius-xl);
+        padding: 1.3rem 1.5rem;
+        margin: 0.9rem 0;
+        border: none;
+        box-shadow: 0 6px 22px rgba(255, 77, 139, 0.35);
+        word-break: break-word;
+    }
+    .magic-box b, .magic-box span, .magic-box div, .magic-box small {
+        color: #ffffff !important;
+    }
+
+    /* 🏆 榮耀通關卡片 */
     .victory-card {
-        background: var(--victory-bg);
-        border: 2px solid var(--victory-border);
-        border-radius: 12px;
-        padding: 1.5rem;
+        background-color: #ffffff;
+        border: 2.5px solid var(--brand-mint);
+        border-radius: var(--radius-xl);
+        padding: 1.6rem;
         text-align: center;
-        margin: 1.5rem 0;
-        color: var(--victory-text);
-        word-break: break-word;
+        margin: 1.2rem 0;
+        box-shadow: 0 8px 24px rgba(164, 212, 197, 0.35);
+        color: var(--ink);
     }
-    .victory-card h2 {
-        color: var(--victory-title);
-    }
-    .victory-card h4, .victory-card p, .victory-card b {
-        color: var(--victory-text);
-    }
+
+    /* 🏷️ 膠囊徽章 */
     .counter-badge {
         font-weight: 700;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 0.9rem;
+        padding: 6px 14px;
+        border-radius: var(--radius-pill);
+        font-size: 0.88rem;
         display: inline-block;
         line-height: 1.4;
         word-break: break-word;
     }
 
-    /* ========================================================================= */
-    /* 📱 手機螢幕 RWD 響應式優化（排版平滑自然，防擠壓） */
-    /* ========================================================================= */
+    /* 📊 指標卡片美化 */
+    [data-testid="stMetric"] {
+        background-color: #ffffff !important;
+        border: 1.5px solid var(--surface-strong) !important;
+        border-radius: var(--radius-md) !important;
+        padding: 10px 14px !important;
+        box-shadow: 0 2px 8px rgba(10, 10, 10, 0.02) !important;
+    }
+    [data-testid="stMetricValue"] {
+        color: var(--ink) !important;
+        font-weight: 800 !important;
+    }
+
+    /* 🔘 Clay.com 44px 頂級俐落黑按鈕系統 */
+    .stButton > button {
+        border-radius: var(--radius-md) !important;
+        font-weight: 600 !important;
+        font-size: 0.95rem !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        padding: 0 1.3rem !important;
+        transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .stButton > button[kind="primary"] {
+        background: var(--btn-primary-bg) !important;
+        border: none !important;
+        color: #ffffff !important;
+        box-shadow: 0 3px 10px rgba(10, 10, 10, 0.2) !important;
+    }
+    .stButton > button[kind="primary"]:hover {
+        background: var(--btn-primary-hover) !important;
+        transform: translateY(-2px) !important;
+        box-shadow: 0 6px 16px rgba(10, 10, 10, 0.3) !important;
+        color: #ffffff !important;
+    }
+    .stButton > button[kind="secondary"] {
+        background: var(--app-bg) !important;
+        border: 1.5px solid var(--hairline) !important;
+        color: var(--ink) !important;
+    }
+    .stButton > button[kind="secondary"]:hover {
+        border-color: var(--ink) !important;
+        color: var(--ink) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    /* ✍️ 輸入框 Clay 質感美化 */
+    .stTextArea textarea, .stTextInput input {
+        background-color: #ffffff !important;
+        color: var(--ink) !important;
+        border-radius: var(--radius-md) !important;
+        border: 1.5px solid var(--surface-strong) !important;
+        font-size: 0.95rem !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+    }
+    .stTextArea textarea:focus, .stTextInput input:focus {
+        border-color: var(--ink) !important;
+        box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.1) !important;
+    }
+
+    /* 🐾 側邊欄 VIP 銘牌（手作卡片感） */
+    .vip-card {
+        background: #ffffff;
+        border: 1.5px solid var(--surface-strong);
+        border-radius: var(--radius-lg);
+        padding: 14px 16px;
+        margin: 12px 0 16px 0;
+        box-shadow: 0 3px 12px rgba(10, 10, 10, 0.04);
+    }
+
+    /* 📱 手機螢幕 RWD 響應式優化（單欄自動流動，保持 44px 觸控） */
     @media (max-width: 768px) {
         .main-title {
-            font-size: 1.7rem;
+            font-size: 1.75rem;
+            letter-spacing: -0.5px;
         }
         .sub-title {
-            font-size: 0.95rem;
+            font-size: 0.92rem;
+            padding: 8px 14px;
             margin-bottom: 1rem;
         }
         .stCard, .npc-box, .user-box, .mia-feedback, .magic-box, .tip-card {
-            padding: 0.85rem;
+            border-radius: 18px;
+            padding: 1rem 1.1rem;
         }
         [data-testid="stMetricValue"] {
             font-size: 1.35rem !important;
         }
         [data-testid="stMetricLabel"] {
             font-size: 0.82rem !important;
-        }
-        .counter-badge {
-            font-size: 0.82rem;
-            padding: 5px 10px;
         }
     }
 </style>
@@ -444,10 +456,19 @@ def get_round_hint(level: dict, round_num: int, chat_history: list) -> str:
 # ==============================================================================
 
 with st.sidebar:
-    st.markdown("### 🐾 特訓基地控制台")
-    st.markdown("👑 **學員**：美女貓貓")
-    st.markdown("🐱 **專屬教練**：mia貓")
-    st.divider()
+    avatar_path = os.path.join(os.path.dirname(__file__), "static", "clay_cat_avatar.jpg")
+    if os.path.exists(avatar_path):
+        st.image(avatar_path, caption="專屬教練：mia貓 🐾", use_container_width=True)
+
+    st.markdown("""
+    <div class="vip-card">
+        <div style="font-size: 1.12rem; font-weight: 800; color: #0a0a0a; margin-bottom: 6px; display: flex; align-items: center; gap: 6px;">
+            <span>🐾</span> 特訓基地控制台
+        </div>
+        <div style="font-size: 0.95rem; margin-top: 4px; color: #3a3a3a;">👑 <b>學員</b>：<span style="color: #ff4d8b; font-weight: 700;">美女貓貓</span></div>
+        <div style="font-size: 0.95rem; margin-top: 2px; color: #3a3a3a;">🐱 <b>教練</b>：<span style="color: #1a3a3a; font-weight: 700;">mia貓 🐾</span></div>
+    </div>
+    """, unsafe_allow_html=True)
 
     # API Key 安全讀取（若雲端 Secrets 已配置，直接後台讀取，絕不傳送到前端輸入框！）
     cloud_key = ""
@@ -487,10 +508,14 @@ with st.sidebar:
 
     st.divider()
 
+    default_mode_idx = 0
+    if hasattr(st, "query_params") and st.query_params.get("mode") in ["2", "summary"]:
+        default_mode_idx = 1
+
     mode = st.radio(
         "🎯 選擇今日特訓項目：",
         ["🎮 模式一：高情商闖關大冒險", "📝 模式二：150字長話短說練功房"],
-        index=0
+        index=default_mode_idx
     )
 
     st.divider()
@@ -504,18 +529,10 @@ if mode == "🎮 模式一：高情商闖關大冒險":
     st.markdown('<div class="main-title">🎮 高情商闖關大冒險</div>', unsafe_allow_html=True)
     st.markdown('<div class="sub-title">像打 RPG 遊戲一樣升級打怪！學習接招拆招、優雅拒絕、化解尷尬～</div>', unsafe_allow_html=True)
 
-    # 關卡選擇器
+    # 頂部整合控制列
     level_names = [f"第 {lvl['id']} 關：{lvl['name'].split('：')[-1]}" for lvl in LEVELS]
     selected_idx = st.selectbox("🚩 選擇你要挑戰的關卡：", range(len(LEVELS)), format_func=lambda i: level_names[i])
     current_level = LEVELS[selected_idx]
-
-    # 關卡資訊卡片
-    col1, col2 = st.columns([3, 1])
-    with col1:
-        st.markdown(f"### {current_level['name']}")
-        st.markdown(f"*{current_level['description']}*")
-    with col2:
-        st.info(f"🏆 解鎖徽章\n\n**{current_level['badge']}**")
 
     level_id = current_level['id']
     total_rounds = current_level.get("total_rounds", 2)
@@ -531,199 +548,211 @@ if mode == "🎮 模式一：高情商闖關大冒險":
     current_round = completed_rounds + 1
     is_game_finished = (completed_rounds >= total_rounds) or (completed_rounds > 0 and chat_history[-1].get("is_completed", False))
 
-    # 進度指示
-    col_info1, col_info2 = st.columns([3, 1])
-    with col_info1:
-        if is_game_finished:
-            st.success(f"🎉 **【已完勝通關！】** 本關 {total_rounds} 回合攻防戰已全部圓滿達成！")
-        else:
-            st.info(f"⚔️ **【回合戰況】** 目前進行至：**第 {current_round} / {total_rounds} 回合**（接住對手出招並化解攻勢！）")
-    with col_info2:
-        pass_ratio = min(1.0, completed_rounds / total_rounds)
-        st.progress(pass_ratio)
+    # 🌟 左右雙欄現代工作台佈局（RWD 自適應：電腦雙欄並排、手機自動縱向堆疊）
+    col_workspace, col_dashboard = st.columns([1.6, 1.4], gap="large")
 
-    # 1. 歷史對話歷程呈現（對話氣泡流）
-    if chat_history:
-        st.markdown("### 📜 兩人的交鋒對話紀錄")
-        for item in chat_history:
-            r_num = item["round"]
-            eval_data = item.get("eval_data", {})
-            st.markdown(f"#### 🚩 第 {r_num} 回合交鋒")
-            
-            # 對手台詞
+    with col_workspace:
+        if not is_game_finished:
+            if completed_rounds == 0:
+                current_npc_speech = current_level['scenario']
+            else:
+                current_npc_speech = chat_history[-1].get("next_npc_speech", "（等待接招...）")
+
             st.markdown(f"""
             <div class="npc-box">
-                <b>{current_level['npc_avatar']} {current_level['npc_name']}：</b><br>
-                <span style="font-size: 1.05rem;">{item['npc_speech']}</span>
-            </div>
-            """, unsafe_allow_html=True)
-
-            # 美女貓貓回覆
-            st.markdown(f"""
-            <div class="user-box">
-                <b>👑 美女貓貓的回答：</b><br>
-                <span style="font-size: 1.05rem;">{item['user_reply']}</span>
-            </div>
-            """, unsafe_allow_html=True)
-
-            # mia 貓講評展開或直接顯示
-            with st.expander(f"🔍 查看第 {r_num} 回合評鑑成績單（得分：{eval_data.get('overall_score', 85)} 分）", expanded=(r_num == completed_rounds)):
-                # 歷史回合通關錦囊回顧
-                hist_hint = item.get("round_hint") or get_round_hint(current_level, r_num, chat_history[:r_num-1])
-                st.markdown(f"💡 **第 {r_num} 回合通關錦囊回顧**：\n> *{hist_hint}*")
-                st.divider()
-
-                # 來源標記
-                if eval_data.get("source") == "real_ai":
-                    m_name = eval_data.get("model_used", "Gemini")
-                    st.success(f"🟢 **由 Google Gemini 即時分析生成（`{m_name}`）**")
-                elif eval_data.get("source") == "mock_fallback":
-                    st.warning("🟡 **連線稍有延遲，mia 貓已啟動【守護展示示範模式】**")
-                else:
-                    st.info("🟡 **當前為【免 Key 智慧模擬示範】**")
-
-                # 成績儀表板
-                m1, m2, m3, m4 = st.columns(4)
-                m1.metric("💖 同理心", f"{eval_data.get('empathy_score', 80)} 分")
-                m2.metric("🎯 清晰度", f"{eval_data.get('clarity_score', 80)} 分")
-                m3.metric("✨ 得體度", f"{eval_data.get('tact_score', 80)} 分")
-                m4.metric("🏆 綜合得分", f"{eval_data.get('overall_score', 80)} 分")
-
-                st.markdown(f"""
-                <div class="mia-feedback">
-                    <b>🐾 mia 貓點評：</b> {eval_data.get('encouragement', '')}<br><br>
-                    <b>💬 {current_level['npc_name']} 心理反應：</b> {eval_data.get('npc_reaction', '')}
+                <div style="font-size: 0.95rem; font-weight: 800; color: #0a0a0a; margin-bottom: 6px;">
+                    {current_level['npc_avatar']} {current_level['npc_name']}（第 {current_round} 回合出招）：
                 </div>
-                """, unsafe_allow_html=True)
+                <div style="font-size: 1.12rem; font-weight: 500; line-height: 1.6; color: #0a0a0a;">
+                    {current_npc_speech}
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
 
-                makeover = eval_data.get("magic_makeover", {})
-                if makeover:
-                    st.markdown(f"""
-                    <div class="magic-box">
-                        <b>🪄 mia 貓的「魔法變身」神回覆：</b><br>
-                        <span class="magic-quote">『{makeover.get('golden_version', '')}』</span><br>
-                        <small>💡 為什麼更好：{makeover.get('why_better', '')}</small>
-                    </div>
-                    """, unsafe_allow_html=True)
-            st.divider()
+            # 輸入框 key 綁定重置計數器
+            reset_cnt = st.session_state.get(f"reset_cnt_{level_id}", 0)
+            input_key = f"input_{level_id}_round_{current_round}_{reset_cnt}"
 
-    # 2. 當前最新回合互動區（若尚未完結）
-    if not is_game_finished:
-        if completed_rounds == 0:
-            current_npc_speech = current_level['scenario']
-        else:
-            current_npc_speech = chat_history[-1].get("next_npc_speech", "（等待接招...）")
+            user_reply = st.text_area(
+                f"💬 美女貓貓請接招（輸入你想對 {current_level['npc_name']} 說的話）：",
+                height=110,
+                placeholder="例如：哈哈，被你發現了！最近心情好胃口也跟著好...",
+                key=input_key
+            )
 
-        st.markdown(f"""
-        <div class="npc-box">
-            <h4 style="margin: 0; color: var(--npc-border);">{current_level['npc_avatar']} {current_level['npc_name']}（第 {current_round} 回合出招）：</h4>
-            <p style="font-size: 1.15rem; font-weight: 500; margin-top: 8px;">
-                {current_npc_speech}
-            </p>
-        </div>
-        """, unsafe_allow_html=True)
+            col_act1, col_act2 = st.columns([2.2, 1])
+            with col_act1:
+                btn_text = "🚀 送出回覆，繼續接招！" if current_round < total_rounds else "🏆 送出最後一擊，挑戰完勝！"
+                submit_reply = st.button(btn_text, type="primary", use_container_width=True, key=f"btn_sub_{level_id}_{current_round}")
+            with col_act2:
+                if st.button("🧹 徹底重置本關", use_container_width=True, key=f"btn_reset_{level_id}"):
+                    st.session_state.rpg_chat_history[level_id] = []
+                    st.session_state[f"reset_cnt_{level_id}"] = reset_cnt + 1
+                    st.rerun()
 
-        # 當前回合專屬通關錦囊提示（每回合專屬，卡關時點開）
-        current_hint = get_round_hint(current_level, current_round, chat_history)
-        with st.expander(f"💡 看看 mia 貓的第 {current_round} 回合通關提示（卡關時再點開喔！）"):
-            st.info(f"🐾 **第 {current_round} 回合拆招錦囊：**\n\n{current_hint}")
+            if submit_reply:
+                if not user_reply.strip():
+                    st.warning("喵～美女貓貓還沒輸入任何話呢！請先說一句話再來接招喔！🐾")
+                else:
+                    with st.spinner("🐾 mia 貓正在拿放大鏡為妳的回答做 X 光全身透視..."):
+                        hist_lines = []
+                        for h in chat_history:
+                            hist_lines.append(f"第 {h['round']} 回合 NPC: {h['npc_speech']}\n美女貓貓: {h['user_reply']}")
+                        hist_text = "\n\n".join(hist_lines) if hist_lines else "（這是第一回合開場）"
 
-        # 輸入框 key 綁定重置計數器，重置時保證完全清空
-        reset_cnt = st.session_state.get(f"reset_cnt_{level_id}", 0)
-        input_key = f"input_{level_id}_round_{current_round}_{reset_cnt}"
-
-        user_reply = st.text_area(
-            f"💬 美女貓貓請接招（輸入你想對 {current_level['npc_name']} 說的話）：",
-            height=100,
-            placeholder="例如：哈哈，被你發現了！最近心情好胃口也跟著好...",
-            key=input_key
-        )
-
-        col_act1, col_act2 = st.columns([2, 1])
-        with col_act1:
-            btn_text = "🚀 送出回覆，繼續接招！" if current_round < total_rounds else "🏆 送出最後一擊，挑戰完勝！"
-            submit_reply = st.button(btn_text, type="primary", use_container_width=True, key=f"btn_sub_{level_id}_{current_round}")
-        with col_act2:
-            if st.button("🧹 徹底重置本關（全清空）", use_container_width=True, key=f"btn_reset_{level_id}"):
-                st.session_state.rpg_chat_history[level_id] = []
-                st.session_state[f"reset_cnt_{level_id}"] = reset_cnt + 1
-                st.rerun()
-
-        if submit_reply:
-            if not user_reply.strip():
-                st.warning("喵～美女貓貓還沒輸入任何話呢！請先說一句話再來接招喔！🐾")
-            else:
-                with st.spinner("🐾 mia 貓正在拿放大鏡為妳的回答做 X 光全身透視..."):
-                    # 組合歷史對話文本
-                    hist_lines = []
-                    for h in chat_history:
-                        hist_lines.append(f"第 {h['round']} 回合 NPC: {h['npc_speech']}\n美女貓貓: {h['user_reply']}")
-                    hist_text = "\n\n".join(hist_lines) if hist_lines else "（這是第一回合開場）"
-
-                    if client:
-                        prompt = EQ_MULTI_ROUND_PROMPT.format(
-                            level_name=current_level['name'],
-                            npc_name=current_level['npc_name'],
-                            scenario=current_level['scenario'],
-                            round_num=current_round,
-                            total_rounds=total_rounds,
-                            chat_history=hist_text,
-                            current_npc_speech=current_npc_speech,
-                            user_response=user_reply
-                        )
-                        raw_res = call_gemini(client, prompt)
-                        try:
-                            eval_data = clean_json_response(raw_res)
-                            eval_data["source"] = "real_ai"
-                            eval_data["model_used"] = st.session_state.get("active_gemini_model", "Gemini")
-                        except Exception:
-                            # 容錯降級為離線腳本
+                        if client:
+                            prompt = EQ_MULTI_ROUND_PROMPT.format(
+                                level_name=current_level['name'],
+                                npc_name=current_level['npc_name'],
+                                scenario=current_level['scenario'],
+                                round_num=current_round,
+                                total_rounds=total_rounds,
+                                chat_history=hist_text,
+                                current_npc_speech=current_npc_speech,
+                                user_response=user_reply
+                            )
+                            raw_res = call_gemini(client, prompt)
+                            try:
+                                eval_data = clean_json_response(raw_res)
+                                eval_data["source"] = "real_ai"
+                                eval_data["model_used"] = st.session_state.get("active_gemini_model", "Gemini")
+                            except Exception:
+                                offline_rounds = current_level.get("offline_rounds", [])
+                                idx = min(current_round - 1, len(offline_rounds) - 1)
+                                eval_data = offline_rounds[idx].get("mock_result", {}).copy()
+                                eval_data["source"] = "mock_fallback"
+                        else:
                             offline_rounds = current_level.get("offline_rounds", [])
                             idx = min(current_round - 1, len(offline_rounds) - 1)
                             eval_data = offline_rounds[idx].get("mock_result", {}).copy()
-                            eval_data["source"] = "mock_fallback"
-                    else:
-                        offline_rounds = current_level.get("offline_rounds", [])
-                        idx = min(current_round - 1, len(offline_rounds) - 1)
-                        eval_data = offline_rounds[idx].get("mock_result", {}).copy()
-                        eval_data["source"] = "mock"
+                            eval_data["source"] = "mock"
 
-                    # 判斷是否為完結回合
-                    is_done = eval_data.get("is_completed", current_round >= total_rounds)
-                    next_speech = eval_data.get("next_npc_speech", "（對話圓滿結束）")
+                        is_done = eval_data.get("is_completed", current_round >= total_rounds)
+                        next_speech = eval_data.get("next_npc_speech", "（對話圓滿結束）")
 
-                    # 存入對話鏈（含本回合專屬提示）
-                    chat_history.append({
-                        "round": current_round,
-                        "npc_speech": current_npc_speech,
-                        "user_reply": user_reply,
-                        "round_hint": current_hint,
-                        "eval_data": eval_data,
-                        "next_npc_speech": next_speech,
-                        "is_completed": is_done
-                    })
-                    st.session_state.rpg_chat_history[level_id] = chat_history
-                    st.rerun()
+                        current_hint = get_round_hint(current_level, current_round, chat_history)
+                        chat_history.append({
+                            "round": current_round,
+                            "npc_speech": current_npc_speech,
+                            "user_reply": user_reply,
+                            "round_hint": current_hint,
+                            "eval_data": eval_data,
+                            "next_npc_speech": next_speech,
+                            "is_completed": is_done
+                        })
+                        st.session_state.rpg_chat_history[level_id] = chat_history
+                        st.rerun()
 
-    else:
-        # 已完結畫面（通關結算）
-        st.balloons()
-        avg_score = int(sum(h["eval_data"].get("overall_score", 85) for h in chat_history) / len(chat_history))
+        # 📜 交鋒對話串流（最新在下，像 LINE 聊天室一樣乾淨流暢）
+        if chat_history:
+            st.markdown("---")
+            st.markdown("#### 📜 對戰交鋒歷程")
+            for item in chat_history:
+                r_num = item["round"]
+                st.markdown(f"""
+                <div class="npc-box" style="margin: 8px 0; padding: 10px 14px; font-size: 0.95rem;">
+                    <b>{current_level['npc_avatar']} {current_level['npc_name']} (第 {r_num} 回合):</b><br>{item['npc_speech']}
+                </div>
+                <div class="user-box" style="margin: 8px 0; padding: 10px 14px; font-size: 0.95rem;">
+                    <b>👑 美女貓貓 (第 {r_num} 回合):</b><br>{item['user_reply']}
+                </div>
+                """, unsafe_allow_html=True)
+
+    with col_dashboard:
+        # 1. 關卡概況與進度卡
         st.markdown(f"""
-        <div class="victory-card">
-            <h2 style="margin-bottom: 0.5rem;">🎉 恭喜美女貓貓完勝通關！</h2>
-            <h4>🏆 解鎖榮譽徽章：<b>{current_level['badge']}</b></h4>
-            <p style="font-size: 1.2rem; margin-top: 10px;">
-                全場 {total_rounds} 回合平均實力得分：<b style="color: #ff4757; font-size: 1.6rem;">{avg_score}</b> 分！
-            </p>
-            <p><b>{current_level['npc_name']}：</b>『{chat_history[-1].get('next_npc_speech', '跟妳聊天真的很愉快！')}』</p>
+        <div class="stCard">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
+                <div>
+                    <h4 style="margin: 0; font-size: 1.05rem;">{current_level['name']}</h4>
+                    <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">{current_level['description']}</div>
+                </div>
+                <span class="counter-badge" style="background: var(--badge-default-bg); color: var(--badge-default-text);">
+                    🏆 {current_level['badge']}
+                </span>
+            </div>
         </div>
         """, unsafe_allow_html=True)
 
-        if st.button("🧹 重新再挑戰一次本關（清空重頭來）", type="primary", use_container_width=True, key=f"btn_restart_{level_id}"):
-            st.session_state.rpg_chat_history[level_id] = []
-            st.session_state[f"reset_cnt_{level_id}"] = st.session_state.get(f"reset_cnt_{level_id}", 0) + 1
-            st.rerun()
+        # 回合進度條
+        if is_game_finished:
+            st.success(f"🎉 **【已完勝通關！】** {total_rounds} 回合攻防全部圓滿達成！")
+        else:
+            st.info(f"⚔️ **戰況**：第 **{current_round} / {total_rounds}** 回合")
+        pass_ratio = min(1.0, completed_rounds / total_rounds)
+        st.progress(pass_ratio)
+
+        # 2. 當前回合拆招錦囊（常駐右側，邊看邊打字，免開關摺疊！）
+        if not is_game_finished:
+            current_hint = get_round_hint(current_level, current_round, chat_history)
+            st.markdown(f"""
+            <div class="tip-card" style="margin-top: 10px;">
+                <div style="font-weight: 800; color: #0a0a0a; margin-bottom: 4px; font-size: 0.98rem;">
+                    💡 第 {current_round} 回合通關錦囊（邊寫邊看）：
+                </div>
+                <div style="font-size: 0.95rem; line-height: 1.6; color: #0a0a0a;">
+                    {current_hint}
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+        # 3. 最新評鑑成績單（若已產生過評鑑）
+        if chat_history:
+            latest_item = chat_history[-1]
+            eval_data = latest_item.get("eval_data", {})
+            r_num = latest_item["round"]
+
+            st.markdown(f"""
+            <div class="stCard" style="margin-top: 12px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <h4 style="margin: 0; font-size: 1.1rem; color: #0a0a0a;">📊 第 {r_num} 回合評鑑成績單</h4>
+                    <span style="font-size: 1.35rem; font-weight: 800; color: #0a0a0a;">{eval_data.get('overall_score', 85)} 分</span>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            m1, m2, m3, m4 = st.columns(4)
+            m1.metric("💖 同理心", f"{eval_data.get('empathy_score', 80)}")
+            m2.metric("🎯 清晰度", f"{eval_data.get('clarity_score', 80)}")
+            m3.metric("✨ 得體度", f"{eval_data.get('tact_score', 80)}")
+            m4.metric("🏆 綜合分", f"{eval_data.get('overall_score', 80)}")
+
+            st.markdown(f"""
+            <div class="mia-feedback">
+                <b>🐾 mia 貓點評：</b> {eval_data.get('encouragement', '')}<br><br>
+                <b>💬 {current_level['npc_name']} 心理反應：</b> {eval_data.get('npc_reaction', '')}
+            </div>
+            """, unsafe_allow_html=True)
+
+            makeover = eval_data.get("magic_makeover", {})
+            if makeover:
+                st.markdown(f"""
+                <div class="magic-box">
+                    <div style="font-weight: 700; color: #ffffff; margin-bottom: 4px;">🪄 mia 貓「魔法變身」神回覆：</div>
+                    <div style="font-weight: 600; font-size: 1.05rem; color: #ffffff; margin-bottom: 6px;">『{makeover.get('golden_version', '')}』</div>
+                    <small style="color: rgba(255, 255, 255, 0.9);">💡 為什麼更好：{makeover.get('why_better', '')}</small>
+                </div>
+                """, unsafe_allow_html=True)
+
+        # 4. 完結畫面
+        if is_game_finished:
+            st.balloons()
+            avg_score = int(sum(h["eval_data"].get("overall_score", 85) for h in chat_history) / len(chat_history))
+            st.markdown(f"""
+            <div class="victory-card">
+                <h3 style="margin: 0 0 6px 0; color: #0a0a0a;">🎉 恭喜美女貓貓完勝通關！</h3>
+                <div style="font-size: 0.95rem; margin-top: 4px;">🏆 解鎖榮譽徽章：<b>{current_level['badge']}</b></div>
+                <div style="font-size: 1.1rem; margin-top: 8px;">
+                    平均實力得分：<b style="color: #ff4d8b; font-size: 1.6rem;">{avg_score}</b> 分！
+                </div>
+                <p style="margin-top: 8px; font-size: 0.92rem;"><b>{current_level['npc_name']}：</b>『{chat_history[-1].get('next_npc_speech', '跟妳聊天真的很愉快！')}』</p>
+            </div>
+            """, unsafe_allow_html=True)
+
+            if st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_{level_id}"):
+                st.session_state.rpg_chat_history[level_id] = []
+                st.session_state[f"reset_cnt_{level_id}"] = st.session_state.get(f"reset_cnt_{level_id}", 0) + 1
+                st.rerun()
 
 # ==============================================================================
 # 📝 模式二：150字長話短說練功房
@@ -745,25 +774,15 @@ else:
         st.session_state.need_random_story = False
 
     def on_click_random_story():
-        # 標記需要生成新題目，並強制清空作答區與評鑑結果
         st.session_state.need_random_story = True
         st.session_state.summary_user_input = ""
         st.session_state.summary_eval_res = None
 
     def on_click_clear_summary():
-        # 單純清空作答區與評鑑結果
         st.session_state.summary_user_input = ""
         st.session_state.summary_eval_res = None
 
-    # 出題按鈕與操作區（透過 on_click 回呼保證精準清空作答區）
-    c_btn1, c_btn2, _ = st.columns([2.5, 2, 3.5])
-    with c_btn1:
-        st.button("🎲 隨機產生全新題目（AI 出題）", type="secondary", use_container_width=True, on_click=on_click_random_story)
-
-    with c_btn2:
-        st.button("🧹 清空答案重寫", type="secondary", use_container_width=True, on_click=on_click_clear_summary)
-
-    # 若觸發隨機出題，在此執行切換題目與載入（提供 spinner 動態反饋）
+    # 處理切換題目
     if st.session_state.need_random_story:
         st.session_state.need_random_story = False
         with st.spinner("🐾 mia 貓正在為美女貓貓編寫棘手的職場狀況題..."):
@@ -773,7 +792,6 @@ else:
                     st.session_state.current_story = new_story.strip()
                     st.session_state.current_title = "真實職場緊急狀況模擬"
             else:
-                # 切換內建題庫（避免抽到重複同一篇）
                 import random
                 candidates = [s for s in OFFLINE_STORIES if s["content"] != st.session_state.get("current_story")]
                 picked = random.choice(candidates if candidates else OFFLINE_STORIES)
@@ -783,151 +801,155 @@ else:
     story_text = st.session_state.current_story
     story_len = len(story_text)
 
-    # 題目卡片
-    st.markdown(f"""
-    <div class="stCard">
-        <h4>📋 題目情境：{st.session_state.get('current_title', '職場狀況題')}</h4>
-        <p style="color: var(--text-muted); font-size: 0.9rem;">原文篇幅：約 {story_len} 字（請在 150 字內抓出核心與對策）</p>
-        <p style="font-size: 1.05rem; line-height: 1.6; margin-top: 10px;">
-            {story_text}
-        </p>
-    </div>
-    """, unsafe_allow_html=True)
+    # 🌟 左右雙欄現代工作台佈局（RWD 自適應：電腦雙欄、手機單欄）
+    col_story, col_eval = st.columns([1.5, 1.5], gap="large")
 
-    # 作答區與即時字數計（綁定 summary_user_input 保證換題時自動徹底清空）
-    user_summary = st.text_area(
-        "✍️ 美女貓貓的精華總結作答區（建議 150 字以內，超標亦可送出評鑑）：",
-        height=130,
-        placeholder="請抓住重點：發生了什麼事？核心原因是什麼？目前面臨的危機？當前最迫切需要採取的下一步行動？",
-        key="summary_user_input"
-    )
+    with col_story:
+        # 出題按鈕與操作區
+        c_btn1, c_btn2 = st.columns([1.5, 1])
+        with c_btn1:
+            st.button("🎲 隨機產生全新題目", type="secondary", use_container_width=True, on_click=on_click_random_story)
+        with c_btn2:
+            st.button("🧹 清空重寫", type="secondary", use_container_width=True, on_click=on_click_clear_summary)
 
-    current_chars = len(user_summary)
-    is_overflow = current_chars > 150
-
-    # 字數警示膠囊
-    if current_chars == 0:
-        badge_style = "background-color: var(--badge-default-bg); color: var(--badge-default-text);"
-        badge_text = "尚未輸入字數 (0 / 150 字)"
-    elif is_overflow:
-        badge_style = "background-color: #ff6b81; color: white;"
-        badge_text = f"⚠️ 目前已輸入 {current_chars} / 150 字（超出 {current_chars - 150} 字，但別擔心！依舊能使用評鑑，mia 貓會幫妳抓贅字與指導如何修剪喔！🐾）"
-    else:
-        badge_style = "background-color: #2ed573; color: white;"
-        badge_text = f"✅ 字數標準！目前已輸入 {current_chars} / 150 字（還能寫 {150 - current_chars} 字）"
-
-    st.markdown(f'<span class="counter-badge" style="{badge_style}">{badge_text}</span>', unsafe_allow_html=True)
-
-    # 💡 輸入下方的長話短說指導原則卡片（直覺生活化，小學生也能懂的 150 字骨架指南）
-    st.markdown("""
-    <div class="tip-card">
-        <h4 style="margin: 0 0 8px 0; font-size: 1.1rem; display: flex; align-items: center; gap: 6px;">
-            💡 mia 貓的長話短說「保命三大心法」（150 字黃金骨架指南）：
-        </h4>
-        <div style="font-size: 0.95rem; line-height: 1.7;">
-            <p style="margin: 4px 0;"><b>1️⃣ 結論先行（火燒眉毛先講）：</b> 直接說「發生了什麼重大後果與危機」（例如：系統中斷，每分鐘損失數十萬）。不從盤古開天開場！</p>
-            <p style="margin: 4px 0;"><b>2️⃣ 一句話直擊死結（講卡關原因）：</b> 點出當前最核心的卡關瓶頸（例如：備援切換需休假架構師授權）。不扯無關八卦與抱怨！</p>
-            <p style="margin: 4px 0;"><b>3️⃣ 眼下最迫切的第一步（講當前行動）：</b> 說出最需要主管裁決或團隊立刻執行的下一步（例如：先取得緊急授權切換止血，會後再行究責）。</p>
-            <hr style="border: 0; border-top: 1px dashed var(--tip-border); margin: 8px 0;">
-            <p style="color: var(--tip-title); font-size: 0.9rem; margin: 4px 0 0 0;">
-                🐾 <b>mia 貓修剪小秘訣（贅字大掃除）：</b> 刪掉「基本上來說」、「我覺得可能」、「大家都知道」等心情描寫與空泛修飾，只留<b>【事實 ＋ 關鍵數據 ＋ 對策行動】</b>，哪怕字數超標也能神速修回 150 字！
-            </p>
+        # 題目卡片
+        st.markdown(f"""
+        <div class="stCard">
+            <div style="font-weight: 700; font-size: 1.05rem; margin-bottom: 4px;">
+                📋 題目情境：{st.session_state.get('current_title', '職場狀況題')}
+            </div>
+            <div style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 8px;">原文篇幅：約 {story_len} 字（請在 150 字內抓出核心與對策）</div>
+            <div style="font-size: 0.98rem; line-height: 1.65; color: var(--text-secondary);">
+                {story_text}
+            </div>
         </div>
-    </div>
-    """, unsafe_allow_html=True)
+        """, unsafe_allow_html=True)
 
-    if st.button("🚀 提交總結，進行長話短說評鑑！", type="primary"):
-        if not user_summary.strip():
-            st.warning("喵～請先寫下妳的精華總結再送出喔！🐾")
+        # 作答區與即時字數計
+        user_summary = st.text_area(
+            "✍️ 美女貓貓的精華總結作答區（建議 150 字以內）：",
+            height=120,
+            placeholder="請抓住重點：發生了什麼事？根本原因是什麼？眼下最迫切的第一步對策？",
+            key="summary_user_input"
+        )
+
+        current_chars = len(user_summary)
+        is_overflow = current_chars > 150
+
+        # 字數警示膠囊
+        if current_chars == 0:
+            badge_style = "background-color: var(--badge-default-bg); color: var(--badge-default-text);"
+            badge_text = "尚未輸入字數 (0 / 150 字)"
+        elif is_overflow:
+            badge_style = "background-color: #EF4444; color: white;"
+            badge_text = f"⚠️ 目前已輸入 {current_chars} / 150 字（超出 {current_chars - 150} 字，但仍可送出評鑑喔！🐾）"
         else:
-            with st.spinner("🐾 mia 貓裁判正在逐字檢查重點捕捉率與精煉度..."):
-                if client:
-                    prompt = SUMMARY_EVAL_PROMPT.format(
-                        original_story=story_text,
-                        original_length=story_len,
-                        user_summary=user_summary,
-                        summary_length=current_chars
-                    )
-                    raw_res = call_gemini(client, prompt)
-                    try:
-                        eval_res = clean_json_response(raw_res)
-                        eval_res["source"] = "real_ai"
-                        eval_res["model_used"] = st.session_state.get("active_gemini_model", "Gemini")
-                    except Exception:
+            badge_style = "background-color: #10B981; color: white;"
+            badge_text = f"✅ 字數標準！目前已輸入 {current_chars} / 150 字（還能寫 {150 - current_chars} 字）"
+
+        st.markdown(f'<span class="counter-badge" style="{badge_style}">{badge_text}</span>', unsafe_allow_html=True)
+
+        submit_summary = st.button("🚀 提交總結，進行長話短說評鑑！", type="primary", use_container_width=True)
+
+        if submit_summary:
+            if not user_summary.strip():
+                st.warning("喵～請先寫下妳的精華總結再送出喔！🐾")
+            else:
+                with st.spinner("🐾 mia 貓裁判正在逐字檢查重點捕捉率與精煉度..."):
+                    if client:
+                        prompt = SUMMARY_EVAL_PROMPT.format(
+                            original_story=story_text,
+                            original_length=story_len,
+                            user_summary=user_summary,
+                            summary_length=current_chars
+                        )
+                        raw_res = call_gemini(client, prompt)
+                        try:
+                            eval_res = clean_json_response(raw_res)
+                            eval_res["source"] = "real_ai"
+                            eval_res["model_used"] = st.session_state.get("active_gemini_model", "Gemini")
+                        except Exception:
+                            is_ok = current_chars <= 150
+                            eval_res = {
+                                "source": "mock_fallback",
+                                "actual_char_count": current_chars,
+                                "is_under_150": is_ok,
+                                "core_focus_score": 90 if is_ok else 82,
+                                "conciseness_score": 88 if is_ok else 75,
+                                "overall_score": 89 if is_ok else 78,
+                                "evaluation_feedback": f"美女貓貓的總結非常有條理！清楚點出了核心起因與危機。{'字數完全合規，很棒！' if is_ok else f'雖然目前寫了 {current_chars} 字（超出 150 字），但核心重點抓得很好！不用擔心，只要參考下方 mia 貓幫妳挑出的贅字並修剪掉，就能輕鬆壓縮進 150 字囉！'}",
+                                "wordy_phrases_found": ["例如『基本上來說』可以刪掉", "『大家都覺得很著急』可精簡為『情況急迫』", "冗長的情緒與背景可簡化為一句話"],
+                                "perfect_150_demo": "雙十一暖身慶因雲端網路中斷導致結帳當機，每分鐘損失數十萬，總經理限期一小時修復。當前瓶頸為備援伺服器切換需休假架構師授權，各部門各執一詞。首要對策應立即取得緊急授權切換系統止血，並統一對外公關口徑，會後再行究責。（122字）",
+                                "secret_tip": "長話短說金字塔心法：① 先講火燒眉毛的結果 ② 再講卡關的單一原因 ③ 最後講眼下最該做的第一步！"
+                            }
+                    else:
                         is_ok = current_chars <= 150
                         eval_res = {
-                            "source": "mock_fallback",
+                            "source": "mock",
                             "actual_char_count": current_chars,
                             "is_under_150": is_ok,
-                            "core_focus_score": 90 if is_ok else 82,
+                            "core_focus_score": 92 if is_ok else 82,
                             "conciseness_score": 88 if is_ok else 75,
-                            "overall_score": 89 if is_ok else 78,
-                            "evaluation_feedback": f"美女貓貓的總結非常有條理！清楚點出了核心起因與危機。{'字數完全合規，很棒！' if is_ok else f'雖然目前寫了 {current_chars} 字（超出 150 字），但核心重點抓得很好！不用擔心，只要參考下方 mia 貓幫妳挑出的贅字並修剪掉，就能輕鬆壓縮進 150 字囉！'}",
-                            "wordy_phrases_found": ["例如『基本上來說』可以刪掉", "『大家都覺得很著急』可精簡為『情況急迫』", "冗長的情緒與背景可簡化為一句話"],
+                            "overall_score": 90 if is_ok else 78,
+                            "evaluation_feedback": f"美女貓貓的總結非常有條理！清楚點出了核心起因與目前的危機。{'字數完全合規，太厲害了！' if is_ok else f'雖然目前寫了 {current_chars} 字（稍超出 150 字標準），但核心重點抓得很好！不用擔心，只要參考下方 mia 貓幫妳挑出的贅字並修剪掉，就能輕鬆壓縮進 150 字囉！'}",
+                            "wordy_phrases_found": ["例如『基本上來說』可以刪掉", "『大家都覺得很著急』可精簡為『情況急迫』", "冗長的角色情緒描寫可以大幅濃縮"],
                             "perfect_150_demo": "雙十一暖身慶因雲端網路中斷導致結帳當機，每分鐘損失數十萬，總經理限期一小時修復。當前瓶頸為備援伺服器切換需休假架構師授權，各部門各執一詞。首要對策應立即取得緊急授權切換系統止血，並統一對外公關口徑，會後再行究責。（122字）",
                             "secret_tip": "長話短說金字塔心法：① 先講火燒眉毛的結果 ② 再講卡關的單一原因 ③ 最後講眼下最該做的第一步！"
                         }
-                else:
-                    # 離線評審範例（字數超標依然能順暢體驗完整評估與指導）
-                    is_ok = current_chars <= 150
-                    eval_res = {
-                        "source": "mock",
-                        "actual_char_count": current_chars,
-                        "is_under_150": is_ok,
-                        "core_focus_score": 92 if is_ok else 82,
-                        "conciseness_score": 88 if is_ok else 75,
-                        "overall_score": 90 if is_ok else 78,
-                        "evaluation_feedback": f"美女貓貓的總結非常有條理！清楚點出了核心起因與目前的危機。{'字數完全合規，太厲害了！' if is_ok else f'雖然目前寫了 {current_chars} 字（稍超出 150 字標準），但核心重點抓得很好！不用擔心，只要參考下方 mia 貓幫妳挑出的贅字並修剪掉，就能輕鬆壓縮進 150 字囉！'}",
-                        "wordy_phrases_found": ["例如『基本上來說』可以刪掉", "『大家都覺得很著急』可精簡為『情況急迫』", "冗長的角色情緒描寫可以大幅濃縮"],
-                        "perfect_150_demo": "雙十一暖身慶因雲端網路中斷導致結帳當機，每分鐘損失數十萬，總經理限期一小時修復。當前瓶頸為備援伺服器切換需休假架構師授權，各部門各執一詞。首要對策應立即取得緊急授權切換系統止血，並統一對外公關口徑，會後再行究責。（122字）",
-                        "secret_tip": "長話短說金字塔心法：① 先講火燒眉毛的結果 ② 再講卡關的單一原因 ③ 最後講眼下最該做的第一步！"
-                    }
-                st.session_state.summary_eval_res = eval_res
+                    st.session_state.summary_eval_res = eval_res
+                    st.rerun()
 
-    # 展示評鑑結果（若存在）
-    eval_res = st.session_state.get("summary_eval_res")
-    if eval_res:
-        st.success("🎉 評鑑出爐！")
-        source = eval_res.get("source")
-        if source == "real_ai":
-            m_used = eval_res.get("model_used", "Gemini")
-            st.success(f"🟢 **此評鑑由 Google Gemini 即時分析生成！（驅動大腦：`{m_used}`）**")
-        elif source == "mock_fallback":
-            st.warning("🟡 **剛才連線 Google Gemini 遇到微小阻礙，mia 貓已為您啟動【守護展示示範模式】，確保畫面順暢！**")
+    with col_eval:
+        # 右欄頂部：保命三大心法常駐卡（邊寫邊看！）
+        st.markdown("""
+        <div class="tip-card" style="margin-top: 0;">
+            <div style="font-weight: 800; color: #0a0a0a; margin-bottom: 6px; font-size: 0.98rem;">
+                💡 mia 貓長話短說「保命三大心法」（邊寫邊看）：
+            </div>
+            <div style="font-size: 0.92rem; line-height: 1.65; color: #0a0a0a;">
+                <p style="margin: 3px 0;"><b>1️⃣ 結論先行</b>：直奔危機（例如：系統中斷，每分鐘損失數十萬）。不從盤古開天開場！</p>
+                <p style="margin: 3px 0;"><b>2️⃣ 直擊死結</b>：點出最核心瓶頸（例如：切換需休假架構師授權）。不扯無關八卦抱怨！</p>
+                <p style="margin: 3px 0;"><b>3️⃣ 迫切行動</b>：說出眼下最需裁決的第一步（例如：先取得緊急授權切換止血）。</p>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        eval_res = st.session_state.get("summary_eval_res")
+        if eval_res:
+            st.success("🎉 評鑑出爐！")
+
+            s1, s2, s3, s4 = st.columns(4)
+            is_under = eval_res.get("is_under_150", False)
+            s1.metric("📏 150字", "合格 ✅" if is_under else "超標 ⚠️", f"{eval_res.get('actual_char_count', current_chars)}字")
+            s2.metric("🎯 重點率", f"{eval_res.get('core_focus_score', 85)}")
+            s3.metric("✂️ 精煉度", f"{eval_res.get('conciseness_score', 85)}")
+            s4.metric("🏆 實力分", f"{eval_res.get('overall_score', 85)}")
+
+            st.markdown(f"""
+            <div class="mia-feedback">
+                <b>🐾 mia 貓總評：</b><br>
+                <div style="margin-top: 4px; font-size: 0.95rem;">{eval_res.get('evaluation_feedback', '')}</div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            wordy = eval_res.get("wordy_phrases_found", [])
+            if wordy:
+                with st.expander("✂️ 可精簡的小贅字：", expanded=True if is_overflow else False):
+                    for item in wordy:
+                        st.write(f"- {item}")
+
+            st.markdown(f"""
+            <div class="magic-box">
+                <div style="font-weight: 700; color: #ffffff; margin-bottom: 4px;">🌟 滿分 150 字神總結示範：</div>
+                <div style="font-size: 1.05rem; line-height: 1.6; color: #ffffff; font-weight: 600;">
+                    『{eval_res.get('perfect_150_demo', '')}』
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
         else:
-            st.info("🟡 **當前為【免 Key 智慧模擬示範】（填入 Gemini API Key 即可啟動真實 AI 即時評分！）**")
-
-        # 成績評分
-        s1, s2, s3, s4 = st.columns(4)
-        is_under = eval_res.get("is_under_150", False)
-        s1.metric("📏 150 字檢驗", "合格 ✅" if is_under else "超標 ⚠️（可修剪）", f"{eval_res.get('actual_char_count', current_chars)} 字")
-        s2.metric("🎯 重點捕捉率", f"{eval_res.get('core_focus_score', 85)} 分")
-        s3.metric("✂️ 精煉程度", f"{eval_res.get('conciseness_score', 85)} 分")
-        s4.metric("🏆 綜合實力分", f"{eval_res.get('overall_score', 85)} 分")
-
-        # mia 貓講評
-        st.markdown(f"""
-        <div class="mia-feedback">
-            <h4>🐾 mia 貓的教練總評：</h4>
-            <p>{eval_res.get('evaluation_feedback', '')}</p>
-        </div>
-        """, unsafe_allow_html=True)
-
-        # 贅詞抓漏
-        wordy = eval_res.get("wordy_phrases_found", [])
-        if wordy:
-            with st.expander("✂️ mia 貓幫妳抓出可以再精簡的小贅字：", expanded=True if is_overflow else False):
-                for item in wordy:
-                    st.write(f"- {item}")
-
-        # 滿分示範與小祕技
-        st.markdown(f"""
-        <div class="magic-box">
-            <h4>🌟 mia 貓示範的滿分 150 字神總結：</h4>
-            <p style="font-size: 1.1rem; line-height: 1.6; color: var(--magic-quote); font-weight: 600;">
-                『{eval_res.get('perfect_150_demo', '')}』
-            </p>
-            <hr style="border: 0; border-top: 1px dashed var(--magic-border); margin: 10px 0;">
-            <p><b>💡 長話短說必勝口訣：</b> {eval_res.get('secret_tip', '')}</p>
-        </div>
-        """, unsafe_allow_html=True)
+            st.markdown("""
+            <div class="stCard" style="margin-top: 10px; text-align: center; color: var(--text-muted); padding: 2.2rem 1rem;">
+                <div style="font-size: 2rem; margin-bottom: 6px;">🎯</div>
+                <div style="font-size: 0.95rem;">在左側寫下總結並送出，mia 貓的裁判評鑑成績單就會即時出現在這裡喔！</div>
+            </div>
+            """, unsafe_allow_html=True)

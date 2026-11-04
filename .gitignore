@@ -20,6 +20,13 @@ conversation*.md
 # Large media files & screen recordings (NEVER commit to GitHub!)
 20261028/
 *.mp4
+*.jpg
+*.png
+UI風格提案/
+
+# Whitelist production assets
+!static/
+!static/**
 
 # Python cache & virtual environments
 __pycache__/
