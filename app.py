@@ -262,18 +262,59 @@ st.markdown("""
         transform: translateY(-2px) !important;
     }
 
-    /* ✍️ 輸入框 Clay 質感美化 */
-    .stTextArea textarea, .stTextInput input {
+    /* ✍️ 輸入框 Clay 質感美化：完美整合外框與密碼眼圖示，徹底根除雙重邊框重疊 Bug */
+    div[data-baseweb="input"],
+    div[data-baseweb="textarea"] {
         background-color: #ffffff !important;
-        color: var(--ink) !important;
-        border-radius: var(--radius-md) !important;
         border: 1.5px solid var(--surface-strong) !important;
-        font-size: 0.95rem !important;
+        border-radius: var(--radius-md) !important;
         transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
+        box-shadow: none !important;
     }
-    .stTextArea textarea:focus, .stTextInput input:focus {
+
+    div[data-baseweb="base-input"] {
+        background-color: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    div[data-baseweb="input"]:hover,
+    div[data-baseweb="textarea"]:hover {
+        border-color: var(--ink) !important;
+    }
+
+    div[data-baseweb="input"]:focus-within,
+    div[data-baseweb="textarea"]:focus-within {
         border-color: var(--ink) !important;
         box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.1) !important;
+    }
+
+    .stTextInput input,
+    .stTextArea textarea {
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        color: var(--ink) !important;
+        font-size: 0.95rem !important;
+        padding: 6px 10px !important;
+    }
+
+    .stTextInput input:focus,
+    .stTextArea textarea:focus {
+        border: none !important;
+        outline: none !important;
+        box-shadow: none !important;
+    }
+
+    div[data-baseweb="input"] button {
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        color: var(--muted) !important;
+    }
+    div[data-baseweb="input"] button:hover {
+        color: var(--ink) !important;
     }
 
     /* 🐾 側邊欄 VIP 銘牌（手作卡片感） */
@@ -588,6 +629,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
                 if st.button("🧹 徹底重置本關", use_container_width=True, key=f"btn_reset_{level_id}"):
                     st.session_state.rpg_chat_history[level_id] = []
                     st.session_state[f"reset_cnt_{level_id}"] = reset_cnt + 1
+                    st.session_state[f"balloons_shown_{level_id}"] = False
                     st.rerun()
 
             if submit_reply:
@@ -642,6 +684,23 @@ if mode == "🎮 模式一：高情商闖關大冒險":
                         })
                         st.session_state.rpg_chat_history[level_id] = chat_history
                         st.rerun()
+        else:
+            st.markdown(f"""
+            <div class="stCard" style="text-align: center; padding: 2.2rem 1.4rem; margin-bottom: 1.2rem;">
+                <div style="font-size: 2.5rem; margin-bottom: 8px;">👑</div>
+                <div style="font-size: 1.35rem; font-weight: 800; color: #0a0a0a;">本關交鋒圓滿完勝！</div>
+                <div style="font-size: 0.95rem; color: #555555; margin-top: 8px; line-height: 1.65;">
+                    美女貓貓太棒了！已順利化解 {current_level['npc_name']} 的所有攻防考驗！<br>
+                    可在下方回顧雙向對話歷程，並在右側查看 mia 貓教練為妳打出的總分與榮譽徽章！🐾
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            if st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_left_{level_id}"):
+                st.session_state.rpg_chat_history[level_id] = []
+                st.session_state[f"reset_cnt_{level_id}"] = st.session_state.get(f"reset_cnt_{level_id}", 0) + 1
+                st.session_state[f"balloons_shown_{level_id}"] = False
+                st.rerun()
 
         # 📜 交鋒對話串流（最新在下，像 LINE 聊天室一樣乾淨流暢）
         if chat_history:
@@ -674,27 +733,44 @@ if mode == "🎮 模式一：高情商闖關大冒險":
         </div>
         """, unsafe_allow_html=True)
 
-        # 回合進度條
+        # 回合戰況狀態卡（使用穩定的自訂 Clay 標籤，不使用 st.info/st.success 避免 React 18 DOM reconciliation 錯誤）
         if is_game_finished:
-            st.success(f"🎉 **【已完勝通關！】** {total_rounds} 回合攻防全部圓滿達成！")
+            status_box_html = f"""
+            <div style="background: rgba(16, 185, 129, 0.12); border: 1.5px solid #10B981; border-radius: 12px; padding: 10px 16px; margin: 10px 0; color: #065F46; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.2rem;">🎉</span>
+                <span><b>【已完勝通關！】</b> 全部 {total_rounds} 回合攻防圓滿達成！</span>
+            </div>
+            """
         else:
-            st.info(f"⚔️ **戰況**：第 **{current_round} / {total_rounds}** 回合")
+            status_box_html = f"""
+            <div style="background: rgba(59, 130, 246, 0.1); border: 1.5px solid #3B82F6; border-radius: 12px; padding: 10px 16px; margin: 10px 0; color: #1E40AF; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+                <span style="font-size: 1.2rem;">⚔️</span>
+                <span><b>戰況進度</b>：第 <b>{current_round} / {total_rounds}</b> 回合</span>
+            </div>
+            """
+        st.markdown(status_box_html, unsafe_allow_html=True)
         pass_ratio = min(1.0, completed_rounds / total_rounds)
         st.progress(pass_ratio)
 
-        # 2. 當前回合拆招錦囊（常駐右側，邊看邊打字，免開關摺疊！）
+        # 2. 通關錦囊常駐卡（無論是否通關皆常駐，永不 unmount 節點，徹底杜絕 NotFoundError）
         if not is_game_finished:
             current_hint = get_round_hint(current_level, current_round, chat_history)
-            st.markdown(f"""
-            <div class="tip-card" style="margin-top: 10px;">
-                <div style="font-weight: 800; color: #0a0a0a; margin-bottom: 4px; font-size: 0.98rem;">
-                    💡 第 {current_round} 回合通關錦囊（邊寫邊看）：
-                </div>
-                <div style="font-size: 0.95rem; line-height: 1.6; color: #0a0a0a;">
-                    {current_hint}
-                </div>
+            tip_title = f"💡 第 {current_round} 回合通關錦囊（邊寫邊看）："
+            tip_body = current_hint
+        else:
+            tip_title = "🏆 本關完勝通關秘笈總結："
+            tip_body = f"恭喜美女貓貓！妳已掌握『{current_level['name']}』的所有高情商拆招智慧。化被動為主動，有理、有利、有節！🐾"
+
+        st.markdown(f"""
+        <div class="tip-card" style="margin-top: 10px;">
+            <div style="font-weight: 800; color: #0a0a0a; margin-bottom: 4px; font-size: 0.98rem;">
+                {tip_title}
             </div>
-            """, unsafe_allow_html=True)
+            <div style="font-size: 0.95rem; line-height: 1.6; color: #0a0a0a;">
+                {tip_body}
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
         # 3. 最新評鑑成績單（若已產生過評鑑）
         if chat_history:
@@ -734,9 +810,12 @@ if mode == "🎮 模式一：高情商闖關大冒險":
                 </div>
                 """, unsafe_allow_html=True)
 
-        # 4. 完結畫面
+        # 4. 完結畫面與氣球特效（使用 session_state 保護防重複觸發）
         if is_game_finished:
-            st.balloons()
+            if not st.session_state.get(f"balloons_shown_{level_id}", False):
+                st.session_state[f"balloons_shown_{level_id}"] = True
+                st.balloons()
+
             avg_score = int(sum(h["eval_data"].get("overall_score", 85) for h in chat_history) / len(chat_history))
             st.markdown(f"""
             <div class="victory-card">
@@ -752,6 +831,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             if st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_{level_id}"):
                 st.session_state.rpg_chat_history[level_id] = []
                 st.session_state[f"reset_cnt_{level_id}"] = st.session_state.get(f"reset_cnt_{level_id}", 0) + 1
+                st.session_state[f"balloons_shown_{level_id}"] = False
                 st.rerun()
 
 # ==============================================================================
@@ -916,7 +996,11 @@ else:
 
         eval_res = st.session_state.get("summary_eval_res")
         if eval_res:
-            st.success("🎉 評鑑出爐！")
+            st.markdown("""
+            <div style="background: rgba(16, 185, 129, 0.12); border: 1.5px solid #10B981; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; color: #065F46; font-weight: 700; font-size: 0.98rem; text-align: center;">
+                🎉 評鑑出爐！mia 貓裁判已完成深度剖析！
+            </div>
+            """, unsafe_allow_html=True)
 
             s1, s2, s3, s4 = st.columns(4)
             is_under = eval_res.get("is_under_150", False)
