@@ -22,6 +22,61 @@ from prompts import (
 load_dotenv()
 
 # ==============================================================================
+# 🛡️ 前端 React 18 DOM Reconciliation 守護補丁（防止翻譯外掛引發 removeChild 崩潰）
+# ==============================================================================
+def ensure_frontend_dom_patch():
+    """
+    🛡️ 自動檢測並為 Streamlit static/index.html 注入 React 18 DOM 猴子補丁與繁體中文 notranslate 標記
+    徹底阻斷瀏覽器外掛（如 Google Translate / Edge 翻譯）篡改 DOM 引發的 removeChild / insertBefore 崩潰。
+    """
+    try:
+        import streamlit, os
+        static_dir = os.path.join(os.path.dirname(streamlit.__file__), 'static')
+        index_path = os.path.join(static_dir, 'index.html')
+        if os.path.exists(index_path) and os.access(index_path, os.W_OK):
+            with open(index_path, 'r', encoding='utf-8') as f:
+                content = f.read()
+            if 'Monkey-patch Node.prototype.removeChild' not in content:
+                patch_script = """
+    <meta name="google" content="notranslate" />
+    <script>
+      window.prerenderReady = false;
+      // 🛡️ Monkey-patch Node.prototype.removeChild and insertBefore to protect React 18 against DOM manipulation crashes (Google Translate / extensions)
+      (function() {
+        const origRemoveChild = Node.prototype.removeChild;
+        Node.prototype.removeChild = function(child) {
+          if (child.parentNode !== this) {
+            if (child.parentNode) {
+              try { return child.parentNode.removeChild(child); } catch(e) {}
+            }
+            return child;
+          }
+          return origRemoveChild.apply(this, arguments);
+        };
+        const origInsertBefore = Node.prototype.insertBefore;
+        Node.prototype.insertBefore = function(newNode, refNode) {
+          if (refNode && refNode.parentNode !== this) {
+            if (refNode.parentNode) {
+              try { return refNode.parentNode.insertBefore(newNode, refNode); } catch(e) {}
+            }
+            return newNode;
+          }
+          return origInsertBefore.apply(this, arguments);
+        };
+      })();
+    </script>
+"""
+                content = content.replace('<html lang="en">', '<html lang="zh-Hant" translate="no" class="notranslate">')
+                content = content.replace('window.prerenderReady = false', '')
+                content = content.replace('<title>Streamlit</title>', '<title>Streamlit</title>\n' + patch_script)
+                with open(index_path, 'w', encoding='utf-8') as f:
+                    f.write(content)
+    except Exception:
+        pass
+
+ensure_frontend_dom_patch()
+
+# ==============================================================================
 # 🎨 頁面外觀設定與可愛清新風格 CSS
 # ==============================================================================
 st.set_page_config(
@@ -600,7 +655,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
                 current_npc_speech = chat_history[-1].get("next_npc_speech", "（等待接招...）")
 
             st.markdown(f"""
-            <div class="npc-box">
+            <div class="npc-box notranslate" translate="no">
                 <div style="font-size: 0.95rem; font-weight: 800; color: #0a0a0a; margin-bottom: 6px;">
                     {current_level['npc_avatar']} {current_level['npc_name']}（第 {current_round} 回合出招）：
                 </div>
@@ -610,9 +665,11 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             </div>
             """, unsafe_allow_html=True)
 
-            # 輸入框 key 綁定重置計數器
-            reset_cnt = st.session_state.get(f"reset_cnt_{level_id}", 0)
-            input_key = f"input_{level_id}_round_{current_round}_{reset_cnt}"
+            # 穩定輸入框 key（避免每回合 unmount/remount 導致 React DOM reconciliation 崩潰）
+            input_key = f"input_text_{level_id}"
+            if st.session_state.get(f"clear_input_{level_id}", False):
+                st.session_state[input_key] = ""
+                st.session_state[f"clear_input_{level_id}"] = False
 
             user_reply = st.text_area(
                 f"💬 美女貓貓請接招（輸入你想對 {current_level['npc_name']} 說的話）：",
@@ -624,11 +681,11 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             col_act1, col_act2 = st.columns([2.2, 1])
             with col_act1:
                 btn_text = "🚀 送出回覆，繼續接招！" if current_round < total_rounds else "🏆 送出最後一擊，挑戰完勝！"
-                submit_reply = st.button(btn_text, type="primary", use_container_width=True, key=f"btn_sub_{level_id}_{current_round}")
+                submit_reply = st.button(btn_text, type="primary", use_container_width=True, key=f"btn_sub_{level_id}")
             with col_act2:
                 if st.button("🧹 徹底重置本關", use_container_width=True, key=f"btn_reset_{level_id}"):
                     st.session_state.rpg_chat_history[level_id] = []
-                    st.session_state[f"reset_cnt_{level_id}"] = reset_cnt + 1
+                    st.session_state[input_key] = ""
                     st.session_state[f"balloons_shown_{level_id}"] = False
                     st.rerun()
 
@@ -683,10 +740,11 @@ if mode == "🎮 模式一：高情商闖關大冒險":
                             "is_completed": is_done
                         })
                         st.session_state.rpg_chat_history[level_id] = chat_history
+                        st.session_state[f"clear_input_{level_id}"] = True
                         st.rerun()
         else:
             st.markdown(f"""
-            <div class="stCard" style="text-align: center; padding: 2.2rem 1.4rem; margin-bottom: 1.2rem;">
+            <div class="stCard notranslate" translate="no" style="text-align: center; padding: 2.2rem 1.4rem; margin-bottom: 1.2rem;">
                 <div style="font-size: 2.5rem; margin-bottom: 8px;">👑</div>
                 <div style="font-size: 1.35rem; font-weight: 800; color: #0a0a0a;">本關交鋒圓滿完勝！</div>
                 <div style="font-size: 0.95rem; color: #555555; margin-top: 8px; line-height: 1.65;">
@@ -698,7 +756,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
 
             if st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_left_{level_id}"):
                 st.session_state.rpg_chat_history[level_id] = []
-                st.session_state[f"reset_cnt_{level_id}"] = st.session_state.get(f"reset_cnt_{level_id}", 0) + 1
+                st.session_state[f"clear_input_{level_id}"] = True
                 st.session_state[f"balloons_shown_{level_id}"] = False
                 st.rerun()
 
@@ -709,10 +767,10 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             for item in chat_history:
                 r_num = item["round"]
                 st.markdown(f"""
-                <div class="npc-box" style="margin: 8px 0; padding: 10px 14px; font-size: 0.95rem;">
+                <div class="npc-box notranslate" translate="no" style="margin: 8px 0; padding: 10px 14px; font-size: 0.95rem;">
                     <b>{current_level['npc_avatar']} {current_level['npc_name']} (第 {r_num} 回合):</b><br>{item['npc_speech']}
                 </div>
-                <div class="user-box" style="margin: 8px 0; padding: 10px 14px; font-size: 0.95rem;">
+                <div class="user-box notranslate" translate="no" style="margin: 8px 0; padding: 10px 14px; font-size: 0.95rem;">
                     <b>👑 美女貓貓 (第 {r_num} 回合):</b><br>{item['user_reply']}
                 </div>
                 """, unsafe_allow_html=True)
@@ -720,7 +778,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
     with col_dashboard:
         # 1. 關卡概況與進度卡
         st.markdown(f"""
-        <div class="stCard">
+        <div class="stCard notranslate" translate="no">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px;">
                 <div>
                     <h4 style="margin: 0; font-size: 1.05rem;">{current_level['name']}</h4>
@@ -736,14 +794,14 @@ if mode == "🎮 模式一：高情商闖關大冒險":
         # 回合戰況狀態卡（使用穩定的自訂 Clay 標籤，不使用 st.info/st.success 避免 React 18 DOM reconciliation 錯誤）
         if is_game_finished:
             status_box_html = f"""
-            <div style="background: rgba(16, 185, 129, 0.12); border: 1.5px solid #10B981; border-radius: 12px; padding: 10px 16px; margin: 10px 0; color: #065F46; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+            <div class="notranslate" translate="no" style="background: rgba(16, 185, 129, 0.12); border: 1.5px solid #10B981; border-radius: 12px; padding: 10px 16px; margin: 10px 0; color: #065F46; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 1.2rem;">🎉</span>
                 <span><b>【已完勝通關！】</b> 全部 {total_rounds} 回合攻防圓滿達成！</span>
             </div>
             """
         else:
             status_box_html = f"""
-            <div style="background: rgba(59, 130, 246, 0.1); border: 1.5px solid #3B82F6; border-radius: 12px; padding: 10px 16px; margin: 10px 0; color: #1E40AF; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
+            <div class="notranslate" translate="no" style="background: rgba(59, 130, 246, 0.1); border: 1.5px solid #3B82F6; border-radius: 12px; padding: 10px 16px; margin: 10px 0; color: #1E40AF; font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 8px;">
                 <span style="font-size: 1.2rem;">⚔️</span>
                 <span><b>戰況進度</b>：第 <b>{current_round} / {total_rounds}</b> 回合</span>
             </div>
@@ -762,7 +820,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             tip_body = f"恭喜美女貓貓！妳已掌握『{current_level['name']}』的所有高情商拆招智慧。化被動為主動，有理、有利、有節！🐾"
 
         st.markdown(f"""
-        <div class="tip-card" style="margin-top: 10px;">
+        <div class="tip-card notranslate" translate="no" style="margin-top: 10px;">
             <div style="font-weight: 800; color: #0a0a0a; margin-bottom: 4px; font-size: 0.98rem;">
                 {tip_title}
             </div>
@@ -779,7 +837,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             r_num = latest_item["round"]
 
             st.markdown(f"""
-            <div class="stCard" style="margin-top: 12px;">
+            <div class="stCard notranslate" translate="no" style="margin-top: 12px;">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                     <h4 style="margin: 0; font-size: 1.1rem; color: #0a0a0a;">📊 第 {r_num} 回合評鑑成績單</h4>
                     <span style="font-size: 1.35rem; font-weight: 800; color: #0a0a0a;">{eval_data.get('overall_score', 85)} 分</span>
@@ -794,7 +852,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             m4.metric("🏆 綜合分", f"{eval_data.get('overall_score', 80)}")
 
             st.markdown(f"""
-            <div class="mia-feedback">
+            <div class="mia-feedback notranslate" translate="no">
                 <b>🐾 mia 貓點評：</b> {eval_data.get('encouragement', '')}<br><br>
                 <b>💬 {current_level['npc_name']} 心理反應：</b> {eval_data.get('npc_reaction', '')}
             </div>
@@ -803,7 +861,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             makeover = eval_data.get("magic_makeover", {})
             if makeover:
                 st.markdown(f"""
-                <div class="magic-box">
+                <div class="magic-box notranslate" translate="no">
                     <div style="font-weight: 700; color: #ffffff; margin-bottom: 4px;">🪄 mia 貓「魔法變身」神回覆：</div>
                     <div style="font-weight: 600; font-size: 1.05rem; color: #ffffff; margin-bottom: 6px;">『{makeover.get('golden_version', '')}』</div>
                     <small style="color: rgba(255, 255, 255, 0.9);">💡 為什麼更好：{makeover.get('why_better', '')}</small>
@@ -818,7 +876,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
 
             avg_score = int(sum(h["eval_data"].get("overall_score", 85) for h in chat_history) / len(chat_history))
             st.markdown(f"""
-            <div class="victory-card">
+            <div class="victory-card notranslate" translate="no">
                 <h3 style="margin: 0 0 6px 0; color: #0a0a0a;">🎉 恭喜美女貓貓完勝通關！</h3>
                 <div style="font-size: 0.95rem; margin-top: 4px;">🏆 解鎖榮譽徽章：<b>{current_level['badge']}</b></div>
                 <div style="font-size: 1.1rem; margin-top: 8px;">
@@ -830,7 +888,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
 
             if st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_{level_id}"):
                 st.session_state.rpg_chat_history[level_id] = []
-                st.session_state[f"reset_cnt_{level_id}"] = st.session_state.get(f"reset_cnt_{level_id}", 0) + 1
+                st.session_state[f"clear_input_{level_id}"] = True
                 st.session_state[f"balloons_shown_{level_id}"] = False
                 st.rerun()
 
@@ -982,7 +1040,7 @@ else:
     with col_eval:
         # 右欄頂部：保命三大心法常駐卡（邊寫邊看！）
         st.markdown("""
-        <div class="tip-card" style="margin-top: 0;">
+        <div class="tip-card notranslate" translate="no" style="margin-top: 0;">
             <div style="font-weight: 800; color: #0a0a0a; margin-bottom: 6px; font-size: 0.98rem;">
                 💡 mia 貓長話短說「保命三大心法」（邊寫邊看）：
             </div>
@@ -997,7 +1055,7 @@ else:
         eval_res = st.session_state.get("summary_eval_res")
         if eval_res:
             st.markdown("""
-            <div style="background: rgba(16, 185, 129, 0.12); border: 1.5px solid #10B981; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; color: #065F46; font-weight: 700; font-size: 0.98rem; text-align: center;">
+            <div class="notranslate" translate="no" style="background: rgba(16, 185, 129, 0.12); border: 1.5px solid #10B981; border-radius: 12px; padding: 10px 16px; margin-bottom: 12px; color: #065F46; font-weight: 700; font-size: 0.98rem; text-align: center;">
                 🎉 評鑑出爐！mia 貓裁判已完成深度剖析！
             </div>
             """, unsafe_allow_html=True)
@@ -1010,7 +1068,7 @@ else:
             s4.metric("🏆 實力分", f"{eval_res.get('overall_score', 85)}")
 
             st.markdown(f"""
-            <div class="mia-feedback">
+            <div class="mia-feedback notranslate" translate="no">
                 <b>🐾 mia 貓總評：</b><br>
                 <div style="margin-top: 4px; font-size: 0.95rem;">{eval_res.get('evaluation_feedback', '')}</div>
             </div>
@@ -1023,7 +1081,7 @@ else:
                         st.write(f"- {item}")
 
             st.markdown(f"""
-            <div class="magic-box">
+            <div class="magic-box notranslate" translate="no">
                 <div style="font-weight: 700; color: #ffffff; margin-bottom: 4px;">🌟 滿分 150 字神總結示範：</div>
                 <div style="font-size: 1.05rem; line-height: 1.6; color: #ffffff; font-weight: 600;">
                     『{eval_res.get('perfect_150_demo', '')}』
@@ -1032,7 +1090,7 @@ else:
             """, unsafe_allow_html=True)
         else:
             st.markdown("""
-            <div class="stCard" style="margin-top: 10px; text-align: center; color: var(--text-muted); padding: 2.2rem 1rem;">
+            <div class="stCard notranslate" translate="no" style="margin-top: 10px; text-align: center; color: var(--text-muted); padding: 2.2rem 1rem;">
                 <div style="font-size: 2rem; margin-bottom: 6px;">🎯</div>
                 <div style="font-size: 0.95rem;">在左側寫下總結並送出，mia 貓的裁判評鑑成績單就會即時出現在這裡喔！</div>
             </div>
