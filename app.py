@@ -633,6 +633,13 @@ if mode == "🎮 模式一：高情商闖關大冒險":
     level_id = current_level['id']
     total_rounds = current_level.get("total_rounds", 2)
 
+    # 關卡專屬重置與重啟回調（使用 on_click 回調在元件實例化前重置，徹底避免 StreamlitWidgetAlreadyInstantiatedError）
+    def on_click_reset_level():
+        st.session_state.rpg_chat_history[level_id] = []
+        st.session_state[f"input_text_{level_id}"] = ""
+        st.session_state[f"clear_input_{level_id}"] = False
+        st.session_state[f"balloons_shown_{level_id}"] = False
+
     # 初始化本關多回合歷程
     if "rpg_chat_history" not in st.session_state:
         st.session_state.rpg_chat_history = {}
@@ -683,11 +690,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
                 btn_text = "🚀 送出回覆，繼續接招！" if current_round < total_rounds else "🏆 送出最後一擊，挑戰完勝！"
                 submit_reply = st.button(btn_text, type="primary", use_container_width=True, key=f"btn_sub_{level_id}")
             with col_act2:
-                if st.button("🧹 徹底重置本關", use_container_width=True, key=f"btn_reset_{level_id}"):
-                    st.session_state.rpg_chat_history[level_id] = []
-                    st.session_state[input_key] = ""
-                    st.session_state[f"balloons_shown_{level_id}"] = False
-                    st.rerun()
+                st.button("🧹 徹底重置本關", use_container_width=True, key=f"btn_reset_{level_id}", on_click=on_click_reset_level)
 
             if submit_reply:
                 if not user_reply.strip():
@@ -754,11 +757,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             </div>
             """, unsafe_allow_html=True)
 
-            if st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_left_{level_id}"):
-                st.session_state.rpg_chat_history[level_id] = []
-                st.session_state[f"clear_input_{level_id}"] = True
-                st.session_state[f"balloons_shown_{level_id}"] = False
-                st.rerun()
+            st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_left_{level_id}", on_click=on_click_reset_level)
 
         # 📜 交鋒對話串流（最新在下，像 LINE 聊天室一樣乾淨流暢）
         if chat_history:
@@ -886,11 +885,7 @@ if mode == "🎮 模式一：高情商闖關大冒險":
             </div>
             """, unsafe_allow_html=True)
 
-            if st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_{level_id}"):
-                st.session_state.rpg_chat_history[level_id] = []
-                st.session_state[f"clear_input_{level_id}"] = True
-                st.session_state[f"balloons_shown_{level_id}"] = False
-                st.rerun()
+            st.button("🧹 重新再挑戰一次本關", type="primary", use_container_width=True, key=f"btn_restart_{level_id}", on_click=on_click_reset_level)
 
 # ==============================================================================
 # 📝 模式二：150字長話短說練功房
