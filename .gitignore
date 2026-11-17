@@ -27,6 +27,9 @@ UI風格提案/
 # Whitelist production assets
 !static/
 !static/**
+!docs/
+!docs/screenshots/
+!docs/screenshots/*.png
 
 # Python cache & virtual environments
 __pycache__/
