@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>接話練習｜表達特訓</title>
+<meta name="description" content="對方先開口，你來接。教練用紅筆批改你的回答。">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* 題目目錄：一行四題，目前這題加底線 */
+  .toc { display: flex; gap: 8px 28px; flex-wrap: wrap; padding: 14px 0; border-bottom: 1px solid var(--hair); font-size: .92rem; }
+  .toc a { text-decoration: none; color: var(--soft); white-space: nowrap; }
+  .toc a b { color: var(--ink); font-weight: 600; margin-right: 6px; }
+  .toc a:hover { color: var(--red); }
+  .toc a[aria-current="true"] { color: var(--ink); border-bottom: 2px solid var(--red); }
+
+  .desk { display: grid; grid-template-columns: 8fr 4fr; gap: 56px; padding: 44px 0 64px; align-items: start; }
+  .col { display: flex; flex-direction: column; min-width: 0; }
+  .col .done { order: -1; }
+  .col .done-actions { order: 2; margin-top: 8px; }
+  .side { position: sticky; top: 24px; border-left: 1px solid var(--hair); padding-left: 28px; }
+
+  /* 已經過去的回合：縮成一小段 */
+  .transcript { list-style: none; margin: 0 0 30px; padding: 0; }
+  .transcript li { border-top: 1px solid var(--hair); padding: 12px 0; display: grid; grid-template-columns: 1fr auto; gap: 2px 16px; font-size: .95rem; }
+  .transcript .t-line { color: var(--soft); margin: 0; grid-column: 1; }
+  .transcript .t-reply { font-family: var(--hand); margin: 0; grid-column: 1; color: var(--body); }
+  .transcript .t-score { grid-column: 2; grid-row: 1 / 3; align-self: center; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .transcript .t-score small { display: block; font-weight: 400; font-size: .75rem; color: var(--soft); text-align: right; }
+
+  /* 對方的那句話：全頁最大的字 */
+  .where { color: var(--soft); margin: 0 0 10px; font-size: .98rem; }
+  .who { font-weight: 900; color: var(--ink); margin-right: 10px; }
+  .said { font-size: clamp(1.55rem, 3vw, 2.4rem); font-weight: 600; line-height: 1.75; margin: 0 0 36px; text-wrap: pretty; }
+
+  /* 作答區：有橫線的紙 */
+  .answer label { display: block; font-weight: 600; margin-bottom: 4px; }
+  .answer textarea {
+    width: 100%; min-height: calc(2.2em * 4); resize: vertical; border: 0; outline: 0; padding: 0 2px;
+    font-family: var(--hand); font-size: 1.3rem; line-height: 2.2em; color: var(--ink);
+    background: transparent linear-gradient(to bottom, transparent calc(2.2em - 1px), var(--hair) calc(2.2em - 1px)) 0 0 / 100% 2.2em local;
+  }
+  .answer textarea::placeholder { color: var(--faint); }
+  .answer textarea:focus { background-image: linear-gradient(to bottom, transparent calc(2.2em - 1px), var(--grid-soft) calc(2.2em - 1px)); }
+  .actions { display: flex; align-items: center; gap: 22px; margin-top: 18px; flex-wrap: wrap; }
+  .count { color: var(--soft); font-size: .88rem; font-variant-numeric: tabular-nums; margin-left: auto; }
+  .count.over { color: var(--red); }
+
+  /* 批改過的回答：紅筆畫在使用者自己的字上 */
+  .marked { font-family: var(--hand); font-size: 1.35rem; line-height: 2.25; margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; }
+  .marked mark { background: none; color: inherit; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+  .marked mark.fix { text-decoration-style: wavy; text-decoration-thickness: 1.5px; }
+  .marked sup { font-family: var(--serif); font-size: .72rem; color: var(--red); font-weight: 600; margin-left: 2px; }
+  ol.margin { list-style: none; margin: 18px 0 0; padding: 0; font-family: var(--hand); color: var(--red); font-size: 1.08rem; line-height: 1.7; }
+  ol.margin li { display: grid; grid-template-columns: 1.6em 1fr; margin-bottom: 6px; }
+  ol.margin .tag { font-family: var(--serif); font-size: .78rem; border: 1px solid var(--red); padding: 0 5px; margin-right: 6px; vertical-align: 2px; }
+  .comment { margin: 22px 0 0; padding-top: 16px; border-top: 1px solid var(--hair); }
+  .verdict { font-family: var(--hand); font-size: 1.5rem; color: var(--red); display: inline-block; border: 2px solid var(--red); border-radius: 50%; padding: 0 18px; transform: rotate(-4deg); margin: 18px 0 0; }
+
+  /* 右欄 */
+  .side section + section { margin-top: 28px; }
+  .side p { margin: 0; }
+  .hint-body { margin-top: 8px; font-family: var(--hand); font-size: 1.08rem; color: var(--body); line-height: 1.75; }
+  .hint-body[hidden] { display: none; }
+  table.score { width: 100%; border-collapse: collapse; }
+  table.score td { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+  table.score td:last-child { text-align: right; font-weight: 900; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  table.score tr.total td { border-bottom: 3px double var(--rule); }
+  table.score tr.total td:last-child { font-size: 1.6rem; }
+  .passline { font-size: .85rem; color: var(--soft); margin-top: 6px !important; }
+  .reference { font-family: var(--hand); font-size: 1.15rem; line-height: 1.8; margin-top: 6px !important; }
+  .why { color: var(--soft); font-size: .95rem; margin-top: 8px !important; }
+  .reaction { font-size: 1rem; }
+  .demo-note { font-size: .92rem; color: var(--soft); border-left: 3px solid var(--hair); padding-left: 12px; }
+
+  .done h2 { margin-bottom: 4px; }
+  .closing { font-size: clamp(1.3rem, 2.4vw, 1.8rem); font-weight: 600; line-height: 1.75; margin: 18px 0 26px; }
+  .avg { font-size: 3.2rem; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+
+  [hidden] { display: none !important; }
+  /* 手機上從右欄搬進主欄的區塊 */
+  .moved { margin: 26px 0 0; }
+  .moved#hint-box { margin: 0 0 22px; padding: 10px 0 10px 14px; border-left: 3px solid var(--grid-soft); }
+  .moved#avg-box { margin: 0 0 22px; }
+  .desk.narrow .side { display: none; }
+
+  @media (max-width: 860px) {
+    .desk { grid-template-columns: 1fr; gap: 36px; padding: 28px 0 48px; }
+    .side { position: static; border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 24px; }
+    .toc { flex-wrap: nowrap; overflow-x: auto; gap: 22px; }
+    .said { margin-bottom: 26px; }
+    .actions .btn { flex: 1 1 100%; text-align: center; }
+    .count { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <a class="name" href="./">表達特訓</a>
+    <nav aria-label="主選單">
+      <a href="reply.html" aria-current="page">接話練習</a>
+      <a href="short.html">長話短說</a>
+    </nav>
+  </header>
+
+  <nav class="toc" id="toc" aria-label="選擇題目"></nav>
+
+  <main class="desk" id="desk">
+    <div class="col">
+      <ol class="transcript" id="transcript" hidden></ol>
+
+      <!-- 作答中 / 批改後 -->
+      <section id="stage">
+        <p class="kicker" id="round-label">第一題 · 第 1／2 回合</p>
+        <p class="where" id="where"></p>
+        <p class="said" id="said">題目載入中⋯⋯</p>
+
+        <form class="answer" id="answer-form" autocomplete="off">
+          <label for="answer">你會怎麼回？</label>
+          <textarea id="answer" maxlength="400" placeholder="照你平常會講的寫，不用想太久。"></textarea>
+          <div class="actions">
+            <button class="btn" id="submit" type="submit">交給教練改</button>
+            <span class="count" id="count">0 字</span>
+          </div>
+        </form>
+
+        <div id="review" hidden>
+          <p class="label">你的回答</p>
+          <p class="marked" id="marked"></p>
+          <ol class="margin" id="notes"></ol>
+          <p class="comment" id="comment" hidden></p>
+          <p class="verdict" id="verdict" hidden></p>
+          <div class="actions" id="review-actions"></div>
+        </div>
+
+        <p class="notice" id="notice" role="alert" hidden></p>
+      </section>
+
+      <!-- 整題練完 -->
+      <section class="done" id="done" hidden>
+        <p class="kicker">練完了</p>
+        <h2 id="done-title"></h2>
+        <p class="closing" id="closing"></p>
+      </section>
+      <div class="actions done-actions" id="done-actions" hidden>
+        <a class="btn" id="next-scene" href="#">下一題 →</a>
+        <button class="textlink" id="restart" type="button">這一題重新練一次</button>
+      </div>
+    </div>
+
+    <aside class="side" id="side">
+      <section id="hint-box">
+        <p class="label">提示</p>
+        <button class="textlink" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">先自己想想，想看再打開</button>
+        <p class="hint-body" id="hint" hidden></p>
+      </section>
+
+      <section id="score-box" hidden>
+        <p class="label">分數</p>
+        <table class="score" id="score"></table>
+        <p class="passline" id="passline"></p>
+      </section>
+
+      <section id="demo-box" hidden>
+        <p class="demo-note" id="demo-note"></p>
+      </section>
+
+      <section id="reaction-box" hidden>
+        <p class="label">對方的反應</p>
+        <p class="reaction" id="reaction"></p>
+      </section>
+
+      <section id="reference-box" hidden>
+        <p class="label">可以這樣說</p>
+        <p class="reference" id="reference"></p>
+        <p class="why" id="why"></p>
+      </section>
+
+      <section id="avg-box" hidden>
+        <p class="label">這一題的平均分數</p>
+        <p class="avg" id="avg"></p>
+        <p class="passline" id="avg-pass"></p>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="foot">
+    <span>表達特訓 · 接話練習</span>
+    <span class="mode" data-mode>確認批改模式中⋯⋯</span>
+  </footer>
+</div>
+
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var NUM = ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"];
+  var $ = function (id) { return document.getElementById(id); };
+  var info, scene, mode;
+  var state = { round: 1, line: "", hint: "", history: [] };
+
+  function sceneIdFromUrl() {
+    var id = parseInt(new URLSearchParams(location.search).get("scene"), 10);
+    return isNaN(id) ? 1 : id;
+  }
+
+  function show(id, visible) { $(id).hidden = !visible; }
+
+  /* 把 AI 指出的段落畫上紅線，其餘文字照原樣（先消毒）輸出 */
+  function markUp(text, annotations) {
+    var spots = [];
+    (annotations || []).forEach(function (a) {
+      var at = text.indexOf(a.quote);
+      if (at < 0) return;
+      var end = at + a.quote.length;
+      if (spots.some(function (s) { return at < s.end && end > s.start; })) return;
+      spots.push({ start: at, end: end, note: a });
+    });
+    spots.sort(function (a, b) { return a.start - b.start; });
+    var html = "", cursor = 0;
+    spots.forEach(function (s, i) {
+      html += ET.esc(text.slice(cursor, s.start));
+      html += '<mark class="' + (s.note.kind === "good" ? "good" : "fix") + '">' + ET.esc(text.slice(s.start, s.end)) + "</mark><sup>" + (i + 1) + "</sup>";
+      cursor = s.end;
+    });
+    html += ET.esc(text.slice(cursor));
+    return { html: html, notes: spots.map(function (s) { return s.note; }) };
+  }
+
+  function renderToc() {
+    $("toc").innerHTML = info.scenes.map(function (s, i) {
+      var current = s.id === scene.id ? ' aria-current="true"' : "";
+      return '<a href="reply.html?scene=' + s.id + '"' + current + "><b>第" + NUM[i] + "題</b>" + ET.esc(s.who) + "</a>";
+    }).join("");
+  }
+
+  function sceneIndex() { return info.scenes.indexOf(scene); }
+
+  function renderTranscript() {
+    var items = state.history.map(function (h) {
+      var score = h.result.scores
+        ? '<span class="t-score">' + h.result.scores.overall + "<small>總分</small></span>"
+        : "";
+      return "<li>" + '<p class="t-line">' + ET.esc(scene.who) + "：「" + ET.esc(h.line) + "」</p>" +
+        '<p class="t-reply">你：' + ET.esc(h.reply) + "</p>" + score + "</li>";
+    });
+    $("transcript").innerHTML = items.join("");
+    show("transcript", items.length > 0);
+  }
+
+  function resetSide() {
+    ["score-box", "demo-box", "reaction-box", "reference-box", "avg-box"].forEach(function (id) { show(id, false); });
+    show("hint-box", true);
+    $("hint").textContent = state.hint;
+    $("hint").hidden = true;
+    $("hint-toggle").setAttribute("aria-expanded", "false");
+    $("hint-toggle").textContent = "先自己想想，想看再打開";
+  }
+
+  function renderWriting(prefill) {
+    show("stage", true); show("done", false); show("done-actions", false);
+    show("answer-form", true); show("review", false);
+    ET.showNotice($("notice"), "");
+    $("round-label").textContent = "第" + NUM[sceneIndex()] + "題 · 第 " + state.round + "／" + scene.total_rounds + " 回合";
+    $("where").innerHTML = '<span class="who">' + ET.esc(scene.who) + "</span>" +
+      ET.esc(state.round === 1 ? scene.where : "聽完你的話，接著說");
+    $("said").textContent = "「" + state.line + "」";
+    $("answer").value = prefill || "";
+    updateCount();
+    resetSide();
+    renderTranscript();
+  }
+
+  function updateCount() {
+    var n = ET.countChars($("answer").value);
+    $("count").textContent = n + " 字";
+  }
+
+  function scoreTable(scores) {
+    var rows = [["同理心", scores.empathy], ["清晰度", scores.clarity], ["得體度", scores.tact]];
+    return rows.map(function (r) { return "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>"; }).join("") +
+      '<tr class="total"><td>總分</td><td>' + scores.overall + "</td></tr>";
+  }
+
+  function renderReview(reply, result) {
+    show("answer-form", false); show("review", true);
+    show("hint-box", false);
+
+    var marked = markUp(reply, result.annotations);
+    $("marked").innerHTML = marked.html;
+    $("notes").innerHTML = marked.notes.map(function (n, i) {
+      return "<li><span>" + (i + 1) + '</span><span><span class="tag">' + (n.kind === "good" ? "好" : "改") + "</span>" + ET.esc(n.note) + "</span></li>";
+    }).join("");
+    show("notes", marked.notes.length > 0);
+    $("comment").textContent = result.comment || "";
+    show("comment", !!result.comment);
+
+    var ai = result.mode === "ai";
+    show("score-box", ai);
+    show("demo-box", !ai);
+    if (ai) {
+      $("score").innerHTML = scoreTable(result.scores);
+      $("passline").textContent = result.pass_score + " 分過關";
+      $("verdict").textContent = result.passed ? "過關" : "差一點";
+      show("verdict", true);
+    } else {
+      show("verdict", false);
+      $("demo-note").textContent = result.ai_failed
+        ? "AI 這次沒有回應，先給你參考講法。等一下再送出一次，就會有分數和紅筆眉批。"
+        : "現在是示範模式：不打分數，也沒有逐句批改。可以對照右邊的參考講法，看看自己的回答差在哪。";
+    }
+    $("reaction").textContent = result.reaction || "";
+    show("reaction-box", !!result.reaction);
+    $("reference").textContent = result.reference ? "「" + result.reference + "」" : "";
+    $("why").textContent = result.why || "";
+    show("reference-box", !!result.reference);
+
+    var buttons = [];
+    var next = result.is_last ? "看這一題的總結" : "接下一句";
+    if (ai && !result.passed) {
+      buttons.push('<button class="btn" type="button" data-act="retry">再寫一次</button>');
+      buttons.push('<button class="textlink" type="button" data-act="next">先不管，' + next + "</button>");
+    } else {
+      buttons.push('<button class="btn" type="button" data-act="next">' + next + "</button>");
+      buttons.push('<button class="textlink" type="button" data-act="retry">換個說法再寫一次</button>');
+    }
+    $("review-actions").innerHTML = buttons.join("");
+    $("review-actions").querySelector(".btn").focus({ preventScroll: true });
+  }
+
+  function renderDone() {
+    show("stage", false); show("done", true); show("done-actions", true);
+    renderTranscript();
+    ["hint-box", "score-box", "demo-box", "reaction-box", "reference-box"].forEach(function (id) { show(id, false); });
+
+    var last = state.history[state.history.length - 1];
+    var closing = last.result.closing
+      ? scene.who + "：「" + last.result.closing + "」"
+      : (last.result.reaction || "");
+    $("done-title").textContent = "你和" + scene.who + "的對話";
+    $("closing").textContent = closing;
+    show("closing", !!closing);
+
+    var scored = state.history.filter(function (h) { return h.result.scores; });
+    var avg = null, passed = null;
+    if (scored.length === state.history.length && scored.length) {
+      avg = Math.round(scored.reduce(function (sum, h) { return sum + h.result.scores.overall; }, 0) / scored.length);
+      passed = avg >= scene.pass_score;
+      $("avg").textContent = avg;
+      $("avg-pass").textContent = scene.pass_score + " 分過關 · " + (passed ? "這一題過關了" : "還差一點，可以再練一次");
+      show("avg-box", true);
+    }
+
+    var nextScene = info.scenes[(sceneIndex() + 1) % info.scenes.length];
+    $("next-scene").href = "reply.html?scene=" + nextScene.id;
+    $("next-scene").textContent = sceneIndex() === info.scenes.length - 1 ? "回到第一題 →" : "下一題：" + nextScene.who + " →";
+
+    ET.records.add({
+      type: "reply", id: scene.id, title: scene.who, score: avg, passed: passed, mode: mode,
+      rounds: state.history.map(function (h) { return { line: h.line, reply: h.reply, result: h.result }; })
+    });
+    $("next-scene").focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function start() {
+    state = { round: 1, line: scene.first_line, hint: scene.first_hint, history: [], pending: null };
+    renderWriting("");
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    var reply = $("answer").value.trim();
+    if (!reply) {
+      ET.showNotice($("notice"), "先寫一句話再交給教練。");
+      $("answer").focus();
+      return;
+    }
+    var button = $("submit");
+    button.disabled = true;
+    button.textContent = "教練批改中⋯⋯";
+    ET.showNotice($("notice"), "");
+    try {
+      var result = await ET.api("/api/reply", {
+        scene_id: scene.id,
+        round: state.round,
+        line: state.line,
+        reply: reply,
+        history: state.history.map(function (h) { return { line: h.line, reply: h.reply }; })
+      });
+      state.pending = { line: state.line, reply: reply, result: result };
+      renderReview(reply, result);
+    } catch (error) {
+      ET.showNotice($("notice"), error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "交給教練改";
+    }
+  }
+
+  function onReviewAction(event) {
+    var act = event.target.getAttribute("data-act");
+    if (!act || !state.pending) return;
+    var done = state.pending;
+    if (act === "retry") {
+      state.pending = null;
+      renderWriting(done.reply);
+      $("answer").focus();
+      return;
+    }
+    state.history.push(done);
+    state.pending = null;
+    if (done.result.is_last) {
+      renderDone();
+    } else {
+      state.round += 1;
+      state.line = done.result.next_line;
+      state.hint = done.result.next_hint;
+      renderWriting("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      $("answer").focus({ preventScroll: true });
+    }
+  }
+
+  /* 手機寬度時，把右欄的區塊搬到主欄裡最該出現的位置；變回寬螢幕就搬回去 */
+  var SIDE_ORDER = ["hint-box", "score-box", "demo-box", "reaction-box", "reference-box", "avg-box"];
+  var MOBILE_SPOT = {
+    "hint-box": function (el) { $("stage").insertBefore(el, $("answer-form")); },
+    "score-box": function (el) { $("review").insertBefore(el, $("review-actions")); },
+    "demo-box": function (el) { $("review").insertBefore(el, $("review-actions")); },
+    "reaction-box": function (el) { $("review").insertBefore(el, $("review-actions")); },
+    "reference-box": function (el) { $("review").insertBefore(el, $("review-actions")); },
+    "avg-box": function (el) { $("done").appendChild(el); }
+  };
+  var narrow = window.matchMedia("(max-width: 860px)");
+  function arrange() {
+    SIDE_ORDER.forEach(function (id) {
+      var el = $(id);
+      if (narrow.matches) MOBILE_SPOT[id](el); else $("side").appendChild(el);
+      el.classList.toggle("moved", narrow.matches);
+    });
+    $("desk").classList.toggle("narrow", narrow.matches);
+  }
+  arrange();
+  narrow.addEventListener("change", arrange);
+
+  $("answer-form").addEventListener("submit", submit);
+  $("answer").addEventListener("input", updateCount);
+  $("answer").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) $("answer-form").requestSubmit();
+  });
+  $("review-actions").addEventListener("click", onReviewAction);
+  $("restart").addEventListener("click", function () { start(); window.scrollTo({ top: 0 }); $("answer").focus({ preventScroll: true }); });
+  $("hint-toggle").addEventListener("click", function () {
+    var open = $("hint").hidden;
+    $("hint").hidden = !open;
+    this.setAttribute("aria-expanded", String(open));
+    this.textContent = open ? "收起提示" : "先自己想想，想看再打開";
+  });
+
+  ET.meta().then(function (data) {
+    info = data;
+    mode = data.mode;
+    ET.showMode(data);
+    var id = sceneIdFromUrl();
+    scene = data.scenes.find(function (s) { return s.id === id; }) || data.scenes[0];
+    document.title = scene.who + "｜接話練習｜表達特訓";
+    renderToc();
+    start();
+  }).catch(function () {
+    ET.showMode(null);
+    $("said").textContent = "題目暫時載不出來，請重新整理頁面。";
+    show("answer-form", false);
+  });
+})();
+</script>
+</body>
+</html>
