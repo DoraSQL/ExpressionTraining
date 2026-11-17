@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>樣品 C 暖色版｜一百五十格稿紙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@500;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f8f0e2;
+    --ink: #2b2019;
+    --soft: #7d6c5b;
+    --grid: #a9643f;
+    --grid-soft: #e0bfa3;
+    --seal: #bf4526;
+    --kai: "LXGW WenKai TC", "DFKai-SB", "標楷體", "BiauKai", serif;
+    --ming: "Noto Serif TC", "PMingLiU", "新細明體", serif;
+    --cols: 15; --rows: 10;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--kai); font-size: 18px; line-height: 1.9; }
+  a { color: inherit; }
+  .page { max-width: 1240px; margin: 0 auto; padding: 0 36px; }
+
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--grid); font-size: .95rem; }
+  .top .name { font-family: var(--ming); font-weight: 900; letter-spacing: .3em; text-decoration: none; }
+  .top nav a { margin-left: 26px; text-decoration: none; }
+  .top nav a:hover { color: var(--seal); }
+
+  /* 主畫面：左說明、中稿紙、右直書標題（讀的順序由右到左） */
+  .desk { display: grid; grid-template-columns: 230px minmax(0, 1fr) auto; gap: 44px; padding: 56px 0 64px; align-items: start; }
+
+  .title { writing-mode: vertical-rl; font-family: var(--ming); font-weight: 900; font-size: clamp(2.2rem, 3.6vw, 3.3rem); line-height: 1.5; letter-spacing: .14em; margin: 0; height: 9.2em; }
+  .title small { display: block; font-family: var(--kai); font-weight: 400; font-size: 1.05rem; letter-spacing: .1em; color: var(--soft); margin-right: .8em; }
+
+  .sheet { border: 2px solid var(--grid); padding: 10px; background: #fcf7ec; }
+  .cells { display: grid; grid-auto-flow: column; direction: rtl; grid-template-rows: repeat(var(--rows), 1fr); grid-template-columns: repeat(var(--cols), 1fr); column-gap: 7px; }
+  .cells span { direction: ltr; aspect-ratio: 1; border: 1px solid var(--grid-soft); border-top-width: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(.8rem, 1.9vw, 1.45rem); line-height: 1; }
+  .cells span:nth-child(10n+1) { border-top-width: 1px; }
+  .cells.demo span { color: #a8977f; }
+  .cells span.over { color: var(--seal); }
+  .sheetfoot { display: flex; justify-content: space-between; font-size: .85rem; color: var(--grid); padding: 8px 2px 0; font-family: var(--ming); }
+  .sheetfoot b { font-weight: 900; font-variant-numeric: tabular-nums; }
+  .sheetfoot b.bad { color: var(--seal); }
+
+  .write { margin-top: 18px; display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: end; }
+  .write label { grid-column: 1 / -1; font-size: .95rem; color: var(--soft); }
+  .write textarea { width: 100%; min-height: 76px; border: 0; border-bottom: 2px solid var(--ink); background: transparent; font: inherit; font-size: 1.1rem; line-height: 1.7; padding: 4px 2px; resize: vertical; outline: 0; }
+  .write textarea:focus { border-bottom-color: var(--seal); }
+  .hand { background: var(--ink); color: var(--paper); border: 0; font: inherit; font-family: var(--ming); font-weight: 900; padding: 12px 20px; letter-spacing: .2em; cursor: pointer; }
+  .hand:hover { background: var(--seal); }
+
+  .side h2 { font-family: var(--ming); font-weight: 900; font-size: 1.05rem; letter-spacing: .2em; margin: 0 0 6px; color: var(--grid); }
+  .side p { margin: 0 0 22px; font-size: 1rem; }
+  .side .q { border-left: 3px solid var(--grid); padding-left: 12px; font-size: .95rem; color: #3d3a33; line-height: 1.8; }
+  .side ol { margin: 0 0 22px; padding-left: 1.4em; }
+  .seal { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 78px; height: 78px; border: 3px solid var(--seal); color: var(--seal); font-family: var(--ming); font-weight: 900; font-size: 1.25rem; line-height: 1.2; transform: rotate(-7deg); border-radius: 6px; margin-top: 4px; }
+  .seal small { font-size: .62rem; letter-spacing: .1em; font-weight: 500; }
+
+  /* 接話四題：四條直書的「籤」，由右往左排 */
+  .lots { border-top: 1px solid var(--grid); padding: 52px 0 60px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; }
+  .lots .head { writing-mode: vertical-rl; order: 2; height: 21em; }
+  .lots .head h2 { font-family: var(--ming); font-weight: 900; font-size: 2rem; letter-spacing: .14em; margin: 0; line-height: 1.5; }
+  .lots .head p { margin: 0 .9em 0 0; color: var(--soft); font-size: 1rem; line-height: 1.9; }
+  .strip { order: 1; display: flex; flex-direction: row-reverse; justify-content: flex-start; }
+  .lot { writing-mode: vertical-rl; height: 21em; padding: 0 22px; border-left: 1px solid var(--grid-soft); text-decoration: none; display: block; flex: 1 1 0; }
+  .lot:first-child { border-right: 1px solid var(--grid-soft); }
+  .lot .no { font-family: var(--ming); font-weight: 900; color: var(--grid); letter-spacing: .2em; font-size: .95rem; }
+  .lot .who { font-family: var(--ming); font-weight: 900; font-size: 1.3rem; margin-right: .3em; letter-spacing: .08em; }
+  .lot .line { font-size: 1.25rem; margin-right: .5em; line-height: 1.8; }
+  .lot .learn { font-size: .9rem; color: var(--soft); margin-right: .7em; }
+  .lot:hover { background: #f0e4cf; }
+  .lot:hover .who { color: var(--seal); }
+
+  footer { border-top: 1px solid var(--grid); padding: 16px 0 36px; font-size: .85rem; color: var(--soft); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 900px) {
+    body { font-size: 17px; }
+    .page { padding: 0 18px; }
+    .top nav a { margin-left: 16px; }
+    .desk { grid-template-columns: 1fr; gap: 28px; padding: 30px 0 44px; }
+    .title { order: -1; writing-mode: horizontal-tb; height: auto; font-size: 2.1rem; letter-spacing: .06em; line-height: 1.45; }
+    .title small { display: block; margin: 8px 0 0; }
+    .side { order: 3; }
+    :root { --cols: 10; --rows: 15; }
+    .cells { column-gap: 5px; }
+    .cells span { font-size: 4.2vw; }
+    .cells span:nth-child(10n+1) { border-top-width: 0; }
+    .cells span:nth-child(15n+1) { border-top-width: 1px; }
+    .write { grid-template-columns: 1fr; }
+    .lots { grid-template-columns: 1fr; gap: 20px; padding: 36px 0 44px; }
+    .lots .head { writing-mode: horizontal-tb; height: auto; order: 0; }
+    .lots .head p { margin: 6px 0 0; }
+    .strip { overflow-x: auto; padding-bottom: 10px; }
+    .lot { height: 19em; padding: 0 16px; flex: 0 0 auto; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <a class="name" href="#">表達特訓</a>
+    <nav><a href="#sheet">長話短說</a><a href="#lots">接話四題</a></nav>
+  </header>
+
+  <main>
+    <div class="desk">
+      <aside class="side">
+        <h2>今日一題</h2>
+        <p class="q">週五下午四點，電商平台結帳當機，正逢雙十一暖身慶，每分鐘損失數十萬。客服被打爆、架構師休假、總經理拍桌要人負責⋯⋯</p>
+        <p><a href="#">讀完整原文（285 字）</a></p>
+        <h2>寫法</h2>
+        <ol>
+          <li>先講出了什麼事</li>
+          <li>再講卡在哪裡</li>
+          <li>最後講現在先做什麼</li>
+        </ol>
+        <div class="seal"><span>九十</span><small>範例得分</small></div>
+      </aside>
+
+      <section id="sheet">
+        <div class="sheet">
+          <div class="cells demo" id="cells"></div>
+          <div class="sheetfoot"><span>共 150 格</span><span>已用 <b id="used">0</b> 格　<b id="left">餘 150 格</b></span></div>
+        </div>
+        <div class="write">
+          <label for="ta">格子裡現在是範例。在下面打字，你的字會一格一格落進稿紙。</label>
+          <textarea id="ta" placeholder="出了什麼事？卡在哪？現在先做什麼？"></textarea>
+          <button class="hand" type="button" id="hand">交卷</button>
+        </div>
+      </section>
+
+      <h1 class="title">一百五十格，<br>把話說清楚。<small>寫滿就停，寫不完就刪。</small></h1>
+    </div>
+
+    <div class="lots" id="lots">
+      <div class="head">
+        <h2>接話四題</h2>
+        <p>對方先開口，你來接。每題兩個回合，由淺入深。</p>
+      </div>
+      <div class="strip">
+        <a class="lot" href="#"><span class="no">第一題</span><br><span class="who">老同學小雅</span><br><span class="line">「你看起來比以前圓潤不少耶。」</span><br><span class="learn">練：被開玩笑時笑著接回去</span></a>
+        <a class="lot" href="#"><span class="no">第二題</span><br><span class="who">同事阿強</span><br><span class="line">「你週末反正沒事，幫我做完好不好？」</span><br><span class="learn">練：拒絕，但不傷感情</span></a>
+        <a class="lot" href="#"><span class="no">第三題</span><br><span class="who">林經理</span><br><span class="line">「你到底有沒有用心？」</span><br><span class="learn">練：被怪罪時把事實講清楚</span></a>
+        <a class="lot" href="#"><span class="no">第四題</span><br><span class="who">趙總監</span><br><span class="line">「這種天真的點子，浪費公司資源。」</span><br><span class="learn">練：被當眾酸時穩穩地回</span></a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <span>表達特訓 · 150 字頁樣品 C「稿紙」暖色版</span>
+    <span>沒有 API Key 也能用示範模式練習</span>
+  </footer>
+</div>
+
+<script>
+  var LIMIT = 150;
+  var demo = '雙十一暖身慶因雲端網路中斷導致結帳當機，每分鐘損失數十萬，總經理限期一小時修復。當前瓶頸為備援伺服器切換需休假架構師授權，各部門各執一詞。首要對策應立即取得緊急授權切換系統止血，並統一對外公關口徑，會後再行究責。';
+  var cells = document.getElementById('cells'), ta = document.getElementById('ta');
+  var used = document.getElementById('used'), left = document.getElementById('left');
+  for (var k = 0; k < LIMIT; k++) cells.appendChild(document.createElement('span'));
+  var boxes = cells.children;
+
+  function paint(text, isDemo) {
+    var chars = Array.from(text.replace(/\s/g, ''));
+    cells.classList.toggle('demo', isDemo);
+    for (var k = 0; k < LIMIT; k++) boxes[k].textContent = chars[k] || '';
+    var over = chars.length - LIMIT;
+    used.textContent = Math.min(chars.length, LIMIT);
+    left.textContent = over > 0 ? '超出 ' + over + ' 字' : '餘 ' + (LIMIT - chars.length) + ' 格';
+    left.classList.toggle('bad', over > 0);
+  }
+  paint(demo, true);
+  ta.addEventListener('input', function () {
+    if (ta.value.trim()) paint(ta.value, false); else paint(demo, true);
+  });
+  document.getElementById('hand').addEventListener('click', function () {
+    ta.placeholder = '這是樣品頁，還沒接上評分。';
+    ta.focus();
+  });
+</script>
+</body>
+</html>
