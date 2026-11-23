@@ -15,7 +15,7 @@
   .head { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; padding: 52px 0 36px; border-bottom: 1px solid var(--rule); align-items: end; }
   .head h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); margin-bottom: 10px; }
   .head p { margin: 0; color: var(--soft); max-width: 24em; }
-  .tally { display: grid; grid-template-columns: repeat(3, 1fr); border-left: 1px solid var(--hair); }
+  .tally { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 1px solid var(--hair); }
   .tally div { padding: 0 20px; border-right: 1px solid var(--hair); }
   .tally b { display: block; font-size: 2.6rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
   .tally span { font-size: .85rem; color: var(--soft); }
@@ -56,7 +56,7 @@
 
   @media (max-width: 860px) {
     .head { grid-template-columns: 1fr; gap: 28px; padding: 34px 0 28px; }
-    .tally { border-left: 0; }
+    .tally { border-left: 0; grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
     .tally div { padding: 0 12px 0 0; border-right: 0; }
     .tally b { font-size: 2rem; }
     .ledger-head { display: none; }
@@ -79,6 +79,7 @@
     <nav aria-label="主選單">
       <a href="reply.html">接話練習</a>
       <a href="short.html">長話短說</a>
+      <a href="three.html">三句話</a>
       <a href="record.html" aria-current="page">我的紀錄</a>
     </nav>
   </header>
@@ -93,6 +94,7 @@
         <div><b id="t-count">0</b><span>練習次數</span></div>
         <div><b id="t-scenes">0／4</b><span>接話過關題數</span></div>
         <div><b id="t-best">—</b><span>長話短說最高分</span></div>
+        <div><b id="t-three">—</b><span>三句話最高分</span></div>
       </div>
     </div>
 
@@ -110,6 +112,7 @@
       <div class="actions">
         <a class="btn" href="reply.html?scene=1">從第一題開始</a>
         <a class="textlink" href="short.html">先試 150 字摘要 →</a>
+        <a class="textlink" href="three.html">三句話說清楚 →</a>
       </div>
     </div>
   </main>
@@ -144,6 +147,17 @@
       }).join("");
     }
     var res = r.result || {};
+    if (r.type === "three") {
+      var names = { what: "發生什麼", why: "為什麼重要", ask: "要對方做什麼" };
+      var ref = res.reference;
+      return ["what", "why", "ask"].map(function (k, i) {
+        var part = (res.parts || []).filter(function (p) { return p.key === k; })[0];
+        var flag = part && part.ok === false ? "（沒做到）" : "";
+        return '<div class="turn"><p class="line">' + "一二三".charAt(i) + "　" + names[k] + flag + "</p>" +
+          '<p class="mine">' + ET.esc((r.texts || {})[k]) + "</p>" +
+          (ref && ref[k] ? '<p class="ref">' + ET.esc(ref[k]) + "</p>" : "") + "</div>";
+      }).join("");
+    }
     return '<div class="turn"><p class="line">你寫了 ' + (res.count || ET.countChars(r.summary)) + " 字</p>" +
       '<p class="mine">' + ET.esc(r.summary) + "</p>" +
       (res.reference ? '<p class="ref">' + ET.esc(res.reference) + "</p>" : "") + "</div>";
@@ -155,11 +169,16 @@
     $("empty").hidden = list.length > 0;
 
     var passedScenes = new Set(list.filter(function (r) { return r.type === "reply" && r.passed; }).map(function (r) { return r.id; }));
-    var best = null;
-    list.forEach(function (r) { if (r.type === "summary" && typeof r.score === "number" && (best === null || r.score > best)) best = r.score; });
+    function bestOf(type) {
+      var top = null;
+      list.forEach(function (r) { if (r.type === type && typeof r.score === "number" && (top === null || r.score > top)) top = r.score; });
+      return top;
+    }
+    var best = bestOf("summary"), bestThree = bestOf("three");
     $("t-count").textContent = list.length;
     $("t-scenes").textContent = passedScenes.size + "／" + TOTAL_SCENES;
     $("t-best").textContent = best === null ? "—" : best;
+    $("t-three").textContent = bestThree === null ? "—" : bestThree;
 
     $("ledger").innerHTML = list.map(function (r) {
       var scored = typeof r.score === "number";
@@ -168,7 +187,7 @@
         : '<span class="r">—</span>';
       return "<li><details><summary>" +
         '<span class="d">' + when(r.at) + "</span>" +
-        '<span class="k">' + (r.type === "reply" ? "接話" : "長話短說") + "</span>" +
+        '<span class="k">' + ({ reply: "接話", three: "三句話" }[r.type] || "長話短說") + "</span>" +
         '<span class="t">' + ET.esc(r.title || "") + "</span>" +
         '<span class="s' + (scored ? "" : " none") + '">' + (scored ? r.score : "示範") + "</span>" +
         result + "</summary>" +
