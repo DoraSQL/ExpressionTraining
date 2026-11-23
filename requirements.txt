@@ -2,5 +2,3 @@ fastapi>=0.115
 uvicorn>=0.30
 google-genai>=1.0.0
 python-dotenv>=1.0.0
-# 舊版畫面（app.py）用；改版完成後會移除
-streamlit>=1.40.0
