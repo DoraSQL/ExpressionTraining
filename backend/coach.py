@@ -1,4 +1,4 @@
-"""批改邏輯：接話練習與長話短說。
+"""批改邏輯：接話練習、長話短說、三句話說清楚。
 
 每個函式都收一個 llm 參數：
 - llm 是函式：請 AI 批改，回傳 mode="ai" 的結果（有分數）。
@@ -11,12 +11,26 @@ from __future__ import annotations
 import re
 from typing import Optional
 
-from .content import REPLY_PROMPT, SCENES, STORIES, STORY_PROMPT, SUMMARY_LIMIT, SUMMARY_PROMPT
+from .content import (
+    REPLY_PROMPT,
+    SCENES,
+    STORIES,
+    STORY_PROMPT,
+    SUMMARY_LIMIT,
+    SUMMARY_PROMPT,
+    THREE_PARTS,
+    THREE_PROMPT,
+    THREE_TOPIC_PROMPT,
+    THREE_TOPICS,
+)
 from .llm import LLM, LLMError, parse_json
 
 SUMMARY_PASS_SCORE = 70
+THREE_PASS_SCORE = 70       # 三句話的平均分
+THREE_PART_PASS_SCORE = 60  # 每一句至少要到幾分，才算「這一句做到了」
 _SCENES_BY_ID = {scene["id"]: scene for scene in SCENES}
 _STORIES_BY_ID = {story["id"]: story for story in STORIES}
+_TOPICS_BY_ID = {topic["id"]: topic for topic in THREE_TOPICS}
 
 
 class NotFound(LookupError):
@@ -242,6 +256,145 @@ def evaluate_summary(
         "tip": _text(data.get("tip"), 60),
         "points": known["points"] if known else [],
     }
+
+
+# ---------------------------------------------------------------- 三句話說清楚
+
+def count_sentences(text: str) -> int:
+    """算有幾句：句號、問號、驚嘆號、分號都算斷句；逗號不算。
+    只有標點或引號的片段（例如「好。」後面那個」）不算一句。"""
+    pieces = re.split(r"[。！？!?；;]+", text or "")
+    return sum(1 for piece in pieces if re.search(r"\w", piece))
+
+
+def get_topic(topic_id: int) -> dict:
+    try:
+        return _TOPICS_BY_ID[topic_id]
+    except KeyError:
+        raise NotFound(f"沒有第 {topic_id} 題") from None
+
+
+def public_topic(topic: dict) -> dict:
+    """給畫面用的題目（不含參考答案）。"""
+    return {
+        "id": topic.get("id"),
+        "title": topic["title"],
+        "to": topic["to"],
+        "content": topic["content"],
+        "length": count_chars(topic["content"]),
+    }
+
+
+def _clean_reference(value) -> Optional[dict]:
+    """AI 的示範必須是三格、每格剛好一句；不然不能當示範。"""
+    if not isinstance(value, dict):
+        return None
+    cleaned = {}
+    for part in THREE_PARTS:
+        text = _text(value.get(part["key"]), 120)
+        if count_sentences(text) != 1:
+            return None
+        cleaned[part["key"]] = text
+    return cleaned
+
+
+def evaluate_three(
+    what: str,
+    why: str,
+    ask: str,
+    topic_id: Optional[int] = None,
+    topic_text: Optional[str] = None,
+    topic_to: Optional[str] = None,
+    llm: Optional[LLM] = None,
+) -> dict:
+    """topic_id 是離線題目；topic_text / topic_to 是 AI 出的新題目（沒有預存的參考答案）。
+
+    「每一格剛好一句」是程式數出來的，示範模式也照常檢查；
+    內容好不好（有沒有講到重點）才交給 AI。
+    """
+    known = get_topic(topic_id) if topic_id is not None else None
+    content = known["content"] if known else (topic_text or "").strip()
+    if not content:
+        raise NotFound("沒有題目內容")
+    to = known["to"] if known else (topic_to or "").strip() or "對方"
+
+    written = {"what": what, "why": why, "ask": ask}
+    parts = []
+    for part in THREE_PARTS:
+        text = written[part["key"]].strip()
+        sentences = count_sentences(text)
+        parts.append({
+            "key": part["key"], "label": part["label"], "text": text,
+            "sentences": sentences, "single": sentences == 1,
+        })
+    base = {"parts": parts, "all_single": all(p["single"] for p in parts)}
+    fallback_reference = dict(known["reference"]) if known else None
+
+    def demo(ai_failed: bool = False) -> dict:
+        return {**base, "mode": "demo", "ai_failed": ai_failed, "passed": None, "reference": fallback_reference}
+
+    if llm is None:
+        return demo()
+    prompt = THREE_PROMPT.format(content=content, to=to, what=parts[0]["text"], why=parts[1]["text"], ask=parts[2]["text"])
+    try:
+        data = parse_json(llm(prompt))
+    except LLMError:
+        return demo(ai_failed=True)
+
+    scores = {}
+    for part in parts:
+        item = data.get(part["key"])
+        item = item if isinstance(item, dict) else {}
+        score = _score(item.get("score"))
+        scores[part["key"]] = score
+        part["score"] = score
+        part["note"] = _text(item.get("note"), 120)
+        part["ok"] = part["single"] and score >= THREE_PART_PASS_SCORE
+    overall = round(sum(scores.values()) / 3)
+
+    by_key = {p["key"]: p["text"] for p in parts}
+    annotations: list[dict] = []
+    for item in data.get("annotations") if isinstance(data.get("annotations"), list) else []:
+        if not isinstance(item, dict):
+            continue
+        part_key, quote, note = item.get("part"), _text(item.get("quote"), 40), _text(item.get("note"), 120)
+        if part_key not in by_key or not quote or not note or quote not in by_key[part_key]:
+            continue
+        if any(a["part"] == part_key and (quote in a["quote"] or a["quote"] in quote) for a in annotations):
+            continue
+        annotations.append({"part": part_key, "quote": quote, "note": note,
+                            "kind": "good" if item.get("kind") == "good" else "fix"})
+        if len(annotations) >= 3:
+            break
+
+    return {
+        **base,
+        "mode": "ai",
+        "ai_failed": False,
+        "scores": {**scores, "overall": overall},
+        "pass_score": THREE_PASS_SCORE,
+        "part_pass_score": THREE_PART_PASS_SCORE,
+        "passed": base["all_single"] and all(p["ok"] for p in parts) and overall >= THREE_PASS_SCORE,
+        "comment": _text(data.get("comment")),
+        "annotations": annotations,
+        "reference": _clean_reference(data.get("reference")) or fallback_reference,
+        "tip": _text(data.get("tip"), 60),
+    }
+
+
+def next_topic(current_id: Optional[int] = None, llm: Optional[LLM] = None) -> dict:
+    """換一題。有 AI 就請它寫新的；沒有或失敗，就輪到下一題離線題目。"""
+    if llm is not None:
+        try:
+            data = parse_json(llm(THREE_TOPIC_PROMPT))
+            title, to, content = _text(data.get("title"), 30), _text(data.get("to"), 20), _text(data.get("content"), 400)
+            if title and to and count_chars(content) >= 60:
+                return {**public_topic({"title": title, "to": to, "content": content}), "source": "ai"}
+        except LLMError:
+            pass
+    ids = [topic["id"] for topic in THREE_TOPICS]
+    index = (ids.index(current_id) + 1) % len(ids) if current_id in ids else 0
+    return {**public_topic(THREE_TOPICS[index]), "source": "offline"}
 
 
 def next_story(current_id: Optional[int] = None, llm: Optional[LLM] = None) -> dict:

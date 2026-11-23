@@ -81,6 +81,17 @@ class StoryRequest(BaseModel):
     current_id: Optional[int] = None
 
 
+class ThreeRequest(BaseModel):
+    what: str = Field(min_length=1, max_length=120)
+    why: str = Field(min_length=1, max_length=120)
+    ask: str = Field(min_length=1, max_length=120)
+    topic_id: Optional[int] = None
+    topic_text: Optional[str] = Field(default=None, max_length=600)
+    topic_to: Optional[str] = Field(default=None, max_length=40)
+
+    _check = field_validator("what", "why", "ask")(_not_blank)
+
+
 @app.exception_handler(coach.NotFound)
 async def not_found_handler(_: Request, error: coach.NotFound) -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": str(error)})
@@ -93,6 +104,7 @@ def meta(llm: Optional[LLM] = Depends(get_llm)) -> dict:
         "summary_limit": SUMMARY_LIMIT,
         "scenes": coach.public_scenes(),
         "first_story": coach.next_story(current_id=None, llm=None),
+        "first_topic": coach.next_topic(current_id=None, llm=None),
     }
 
 
@@ -118,6 +130,19 @@ def summary(body: SummaryRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict
 @app.post("/api/story", dependencies=[Depends(rate_limit)])
 def story(body: StoryRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict:
     return coach.next_story(current_id=body.current_id, llm=llm)
+
+
+@app.post("/api/three", dependencies=[Depends(rate_limit)])
+def three(body: ThreeRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict:
+    return coach.evaluate_three(
+        what=body.what, why=body.why, ask=body.ask,
+        topic_id=body.topic_id, topic_text=body.topic_text, topic_to=body.topic_to, llm=llm,
+    )
+
+
+@app.post("/api/three/topic", dependencies=[Depends(rate_limit)])
+def three_topic(body: StoryRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict:
+    return coach.next_topic(current_id=body.current_id, llm=llm)
 
 
 if WEB_DIR.is_dir():
