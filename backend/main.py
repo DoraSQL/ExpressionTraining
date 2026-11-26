@@ -92,6 +92,15 @@ class ThreeRequest(BaseModel):
     _check = field_validator("what", "why", "ask")(_not_blank)
 
 
+class SoWhatRequest(BaseModel):
+    answer: str = Field(min_length=1, max_length=100)
+    topic_id: Optional[int] = None
+    topic_text: Optional[str] = Field(default=None, max_length=600)
+    topic_to: Optional[str] = Field(default=None, max_length=40)
+
+    _check = field_validator("answer")(_not_blank)
+
+
 @app.exception_handler(coach.NotFound)
 async def not_found_handler(_: Request, error: coach.NotFound) -> JSONResponse:
     return JSONResponse(status_code=404, content={"detail": str(error)})
@@ -105,6 +114,7 @@ def meta(llm: Optional[LLM] = Depends(get_llm)) -> dict:
         "scenes": coach.public_scenes(),
         "first_story": coach.next_story(current_id=None, llm=None),
         "first_topic": coach.next_topic(current_id=None, llm=None),
+        "first_sowhat": coach.next_sowhat_topic(current_id=None, llm=None),
     }
 
 
@@ -143,6 +153,18 @@ def three(body: ThreeRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict:
 @app.post("/api/three/topic", dependencies=[Depends(rate_limit)])
 def three_topic(body: StoryRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict:
     return coach.next_topic(current_id=body.current_id, llm=llm)
+
+
+@app.post("/api/sowhat", dependencies=[Depends(rate_limit)])
+def sowhat(body: SoWhatRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict:
+    return coach.evaluate_sowhat(
+        answer=body.answer, topic_id=body.topic_id, topic_text=body.topic_text, topic_to=body.topic_to, llm=llm,
+    )
+
+
+@app.post("/api/sowhat/topic", dependencies=[Depends(rate_limit)])
+def sowhat_topic(body: StoryRequest, llm: Optional[LLM] = Depends(get_llm)) -> dict:
+    return coach.next_sowhat_topic(current_id=body.current_id, llm=llm)
 
 
 if WEB_DIR.is_dir():

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>補一句所以呢｜表達特訓</title>
+<meta name="description" content="只有事實的一段話，補上剛好一句「所以呢」：說出重點，讓對方知道怎麼辦。紅筆標出哪裡沒做到。">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .head { padding: 48px 0 30px; border-bottom: 1px solid var(--rule); }
+  .head h1 { font-size: clamp(2.1rem, 3.6vw, 3.1rem); line-height: 1.35; letter-spacing: .04em; margin: 0 0 8px; }
+  .head p { margin: 0; font-family: var(--hand); color: var(--soft); font-size: 1.1rem; }
+
+  .desk { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 56px; padding: 40px 0 56px; align-items: start; }
+  .topic h2 { font-size: 1.2rem; margin: 0 0 6px; line-height: 1.5; }
+  .topic .to { display: inline-block; font-size: .85rem; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 0 12px; margin: 0 0 12px; line-height: 1.7; }
+  .topic .text { font-size: .95rem; line-height: 1.9; color: var(--body); border-left: 3px solid var(--grid); padding-left: 12px; margin: 0; text-align: justify; }
+  .topic .meta { margin: 10px 0 22px; font-size: .85rem; color: var(--soft); text-align: right; }
+  .rules { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
+  .rules li { padding: 7px 0; border-top: 1px solid var(--hair); color: var(--body); }
+  .rules b { color: var(--red); margin-right: .4em; }
+
+  /* 一條稿線：事實寫在上面，所以呢補在下面 */
+  .lines-wrap { position: relative; }
+  .facts { margin: 0 0 6px; font-size: 1.02rem; line-height: 1.9; color: var(--body); }
+  .facts-label { margin: 0 0 4px; }
+  .slot { position: relative; padding: 18px 0 16px; border-top: 2px solid var(--rule); border-bottom: 3px double var(--rule); }
+  .slot h3 { font-size: 1.05rem; margin: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+  .slot h3 small { font-weight: 400; font-size: .85rem; color: var(--soft); }
+  .slot textarea { width: 100%; min-height: 4.4em; border: 0; border-bottom: 2px solid var(--ink); background: transparent; font-family: var(--hand); font-size: 1.25rem; line-height: 1.8; padding: 4px 2px; resize: none; outline: 0; color: var(--ink); margin-top: 6px; }
+  .slot textarea:focus { border-bottom-color: var(--red); }
+  .slot .count { font-size: .82rem; color: var(--soft); margin-top: 4px; font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; gap: 12px; }
+  .slot .count .sent.good { color: var(--grid); font-weight: 600; }
+  .slot .count .sent.bad { color: var(--red); font-weight: 600; }
+  .slot .mine { display: none; font-family: var(--hand); font-size: 1.3rem; line-height: 2.2; margin: 6px 0 0; overflow-wrap: anywhere; }
+  .slot .mine u { text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .slot .mine u.good { text-decoration-color: var(--grid); }
+  .slot .mine sup { font-size: .8rem; color: var(--red); font-family: var(--serif); font-weight: 600; margin-left: 2px; }
+  .slot .mine sup.good { color: var(--grid); }
+  .slot .verdict { display: none; font-family: var(--hand); color: var(--red); font-size: 1.05rem; line-height: 1.7; margin: 4px 0 0; }
+  .slot.passed .verdict { color: var(--grid); }
+  .slot.reviewed { padding-right: 3.4rem; }
+  .slot.reviewed textarea, .slot.reviewed .count { display: none; }
+  .slot.reviewed .mine, .slot.reviewed .verdict { display: block; }
+  .slot .mark { position: absolute; right: 4px; top: 8px; width: 2.9rem; height: 2.9rem; font-family: var(--hand); font-size: 2.5rem; line-height: 2.9rem; text-align: center; color: var(--red); pointer-events: none; }
+  .slot .mark.ok { border: 3px solid var(--grid); border-radius: 50%; color: var(--grid); font-size: 1.6rem; transform: rotate(-6deg); }
+  .slot .mark.no { transform: rotate(6deg); }
+
+  .stamp { position: absolute; right: -8px; bottom: -78px; width: 92px; height: 92px; border: 3px solid var(--red); border-radius: 8px; color: var(--red); background: rgba(252, 247, 236, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(8deg); line-height: 1.1; pointer-events: none; }
+  .stamp b { font-size: 2.1rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .stamp small { font-size: .72rem; letter-spacing: .15em; margin-top: 4px; }
+
+  .actions { display: flex; align-items: center; gap: 22px; margin-top: 22px; flex-wrap: wrap; }
+
+  /* 批改結果 */
+  .result { border-top: 1px solid var(--grid); padding: 44px 0 56px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
+  .result h2 { font-size: 1.5rem; }
+  .comment { margin: 0 0 22px; }
+  ul.margin { list-style: none; padding: 0; margin: 0 0 22px; font-family: var(--hand); font-size: 1.08rem; line-height: 1.7; }
+  ul.margin li { padding: 8px 0 8px 1.8em; text-indent: -1.8em; border-top: 1px solid var(--hair); color: var(--red); }
+  ul.margin li.good { color: var(--grid); }
+  .tip { font-family: var(--hand); font-size: 1.25rem; color: var(--red); margin: 0; }
+  table.score { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  table.score td { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+  table.score td:last-child { text-align: right; font-weight: 900; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  table.score tr.total td { border-bottom: 3px double var(--rule); }
+  .passline { font-size: .85rem; color: var(--soft); margin: 0 0 26px; }
+  .demo-note { font-size: .92rem; color: var(--soft); border-left: 3px solid var(--hair); padding-left: 12px; margin: 0 0 22px; }
+  .ref { font-family: var(--hand); font-size: 1.2rem; line-height: 1.9; margin: 0 0 26px; padding: 8px 0; border-top: 1px solid var(--hair); border-bottom: 3px double var(--rule); }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 900px) {
+    .head { padding: 30px 0 22px; }
+    .desk { grid-template-columns: 1fr; gap: 28px; padding: 28px 0 40px; }
+    .slot .mark { width: 2.3rem; height: 2.3rem; line-height: 2.3rem; font-size: 2rem; }
+    .slot .mark.ok { font-size: 1.3rem; }
+    .lines-wrap:has(.stamp:not([hidden])) { padding-top: 58px; }
+    .stamp { right: 0; top: -2px; bottom: auto; width: 76px; height: 76px; }
+    .stamp b { font-size: 1.6rem; }
+    .actions .btn { flex: 1 1 100%; text-align: center; }
+    .result { grid-template-columns: 1fr; gap: 32px; padding: 32px 0 44px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <a class="name" href="./">表達特訓</a>
+    <nav aria-label="主選單">
+      <a href="reply.html">接話練習</a>
+      <a href="short.html">長話短說</a>
+      <a href="three.html">三句話</a>
+      <a href="sowhat.html" aria-current="page">所以呢</a>
+      <a href="record.html">我的紀錄</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="head">
+      <h1>事實講完，補一句所以呢。</h1>
+      <p>對方不想自己猜。你替他把結論說出來。</p>
+    </div>
+
+    <div class="desk">
+      <aside class="topic" aria-labelledby="topic-title">
+        <p class="label">題目</p>
+        <h2 id="topic-title">載入中⋯⋯</h2>
+        <p class="to" id="topic-to" hidden></p>
+        <p class="meta"><button class="textlink" id="new-topic" type="button">換一題</button></p>
+        <p class="label">規則</p>
+        <ul class="rules">
+          <li><b>一</b>只能補一句話：中間可以用逗號，但不能出現句號、問號、驚嘆號。</li>
+          <li><b>二</b>要說出結論、判斷或建議，不是把事實再講一遍。</li>
+          <li><b>三</b>對方聽完，要知道接下來怎麼辦。</li>
+        </ul>
+      </aside>
+
+      <section class="work" aria-label="作答">
+        <form id="write-form" autocomplete="off">
+          <div class="lines-wrap">
+            <p class="label facts-label">只有事實的一段話</p>
+            <p class="facts" id="topic-text"></p>
+
+            <div class="slot" id="slot">
+              <h3><label for="in-answer">所以呢？</label><small>一句話：結論，加上對方該做的事</small></h3>
+              <textarea id="in-answer" maxlength="100" rows="2" placeholder="例如：這代表⋯⋯，建議在某個時間前先做某件事。"></textarea>
+              <div class="count" aria-live="polite"><span class="sent" id="count-sent"></span><span id="count-chars"></span></div>
+              <p class="mine" id="mine"></p>
+              <p class="verdict" id="verdict"></p>
+              <span class="mark" id="mark" aria-hidden="true"></span>
+            </div>
+            <div class="stamp" id="stamp" hidden><b id="stamp-score"></b><small id="stamp-label"></small></div>
+          </div>
+
+          <div class="actions" id="write-actions">
+            <button class="btn" id="submit" type="submit">交卷</button>
+            <button class="textlink" id="clear" type="button">清空</button>
+          </div>
+          <div class="actions" id="after-actions" hidden>
+            <button class="btn" id="revise" type="button">改一改再交</button>
+            <button class="textlink" id="next" type="button">換一題</button>
+          </div>
+        </form>
+        <p class="notice" id="notice" role="alert" hidden></p>
+      </section>
+    </div>
+
+    <section class="result" id="result" hidden aria-live="polite">
+      <div>
+        <p class="kicker">批改</p>
+        <h2 id="result-title">交卷了</h2>
+        <p class="demo-note" id="demo-note" hidden></p>
+        <p class="comment" id="comment" hidden></p>
+        <div id="notes-box" hidden>
+          <p class="label">眉批（對應上面稿紙的記號）</p>
+          <ul class="margin" id="notes"></ul>
+        </div>
+        <p class="tip" id="tip" hidden></p>
+      </div>
+      <div>
+        <div id="score-box" hidden>
+          <p class="label">分數</p>
+          <table class="score" id="score"></table>
+          <p class="passline" id="passline"></p>
+        </div>
+        <div id="ref-box" hidden>
+          <p class="label">參考寫法</p>
+          <p class="ref" id="ref"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>表達特訓 · 補一句所以呢</span>
+    <span class="mode" data-mode>確認批改模式中⋯⋯</span>
+  </footer>
+</div>
+
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var topic = null, mode = "demo", reviewed = false;
+
+  /* 跟後端 count_sentences 同一套算法：句號、問號、驚嘆號、分號斷句，只有標點的片段不算 */
+  function countSentences(text) {
+    return String(text || "").split(/[。！？!?；;]+/).filter(function (p) { return /[\p{L}\p{N}_]/u.test(p); }).length;
+  }
+
+  function cleaned() { return $("in-answer").value.replace(/[\r\n]+/g, " ").trim(); }
+
+  function updateCount() {
+    var value = $("in-answer").value, n = countSentences(value), el = $("count-sent");
+    el.className = "sent" + (n === 1 ? " good" : n > 1 ? " bad" : "");
+    el.textContent = n === 0 ? "還沒寫" : n === 1 ? "一句 ✓" : n + " 句：要濃縮成一句";
+    $("count-chars").textContent = ET.countChars(value) + " 字";
+  }
+
+  function showTopic(data) {
+    topic = data;
+    $("topic-title").textContent = data.title;
+    $("topic-text").textContent = data.content;
+    $("topic-to").textContent = "說給：" + data.to;
+    $("topic-to").hidden = false;
+  }
+
+  function resetResult() {
+    reviewed = false;
+    $("slot").classList.remove("reviewed", "passed");
+    $("write-actions").hidden = false;
+    $("after-actions").hidden = true;
+    $("result").hidden = true;
+    $("stamp").hidden = true;
+    $("mark").className = "mark";
+    $("mark").textContent = "";
+    ET.showNotice($("notice"), "");
+    updateCount();
+  }
+
+  /* 把紅筆畫在 AI 指出的那一段字上 */
+  function annotated(text, notes) {
+    var spans = [];
+    notes.forEach(function (n, i) {
+      var at = text.indexOf(n.quote);
+      if (at >= 0) spans.push({ at: at, len: n.quote.length, no: i + 1, kind: n.kind });
+    });
+    spans.sort(function (a, b) { return a.at - b.at; });
+    var html = "", pos = 0;
+    spans.forEach(function (s) {
+      if (s.at < pos) return;
+      var cls = s.kind === "good" ? "good" : "";
+      html += ET.esc(text.slice(pos, s.at)) +
+        '<u class="' + cls + '">' + ET.esc(text.slice(s.at, s.at + s.len)) + "</u>" +
+        '<sup class="' + cls + '">' + s.no + "</sup>";
+      pos = s.at + s.len;
+    });
+    return html + ET.esc(text.slice(pos));
+  }
+
+  function renderResult(result) {
+    reviewed = true;
+    var ai = result.mode === "ai";
+    var ok = ai ? result.passed : result.single;
+    $("slot").classList.add("reviewed");
+    $("slot").classList.toggle("passed", ok);
+    $("write-actions").hidden = true;
+    $("after-actions").hidden = false;
+    $("result").hidden = false;
+
+    var notes = ai ? result.annotations : [];
+    $("mine").innerHTML = annotated(result.text, notes);
+    $("notes").innerHTML = notes.map(function (n, i) {
+      return '<li class="' + (n.kind === "good" ? "good" : "") + '">' + (i + 1) + "　" + ET.esc(n.note) + "</li>";
+    }).join("");
+    $("notes-box").hidden = notes.length === 0;
+
+    $("mark").className = "mark " + (ok ? "ok" : "no");
+    $("mark").textContent = ok ? "✓" : "✗";
+
+    var verdict = "";
+    if (!result.single) verdict = "這一格有 " + result.sentences + " 句話，要濃縮成一句。";
+    else if (ai) verdict = [result.notes.point, result.notes.usable].filter(Boolean).join(" ");
+    $("verdict").textContent = verdict;
+
+    $("stamp").hidden = !ai;
+    if (ai) {
+      $("stamp-score").textContent = result.scores.overall;
+      $("stamp-label").textContent = result.passed ? "過關" : "再改改";
+      $("score").innerHTML =
+        "<tr><td>講出重點</td><td>" + result.scores.point + "</td></tr>" +
+        "<tr><td>對方知道怎麼辦</td><td>" + result.scores.usable + "</td></tr>" +
+        '<tr class="total"><td>總分</td><td>' + result.scores.overall + "</td></tr>";
+      $("passline").textContent = "兩項都要 " + result.part_pass_score + " 分以上、平均 " + result.pass_score + " 分以上，而且剛好一句，才算過關";
+    }
+    $("score-box").hidden = !ai;
+
+    $("result-title").textContent = !result.single ? "不是剛好一句"
+      : ai ? (result.passed ? "過關，這句「所以呢」補得好" : "還沒補到位")
+      : "剛好一句";
+    $("demo-note").hidden = ai;
+    $("demo-note").textContent = result.ai_failed
+      ? "AI 這次沒有回應，句數檢查照常；先用右邊的參考寫法自己對照。"
+      : "現在是示範模式：句數檢查是真的，但不打分數。用右邊的參考寫法對照自己的那一句。";
+    $("comment").textContent = result.comment || "";
+    $("comment").hidden = !result.comment;
+    $("tip").textContent = result.tip ? "口訣：" + result.tip : "";
+    $("tip").hidden = !result.tip;
+
+    $("ref").textContent = result.reference || "";
+    $("ref-box").hidden = !result.reference;
+
+    ET.records.add({
+      type: "sowhat", id: topic.id, title: topic.title, mode: mode,
+      score: ai ? result.scores.overall : null, passed: ai ? result.passed : null,
+      texts: { answer: result.text }, result: result
+    });
+    $("revise").focus({ preventScroll: true });
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    if (!cleaned()) {
+      ET.showNotice($("notice"), "先寫下你的「所以呢」，才能交卷。");
+      $("in-answer").focus();
+      return;
+    }
+    var button = $("submit");
+    button.disabled = true;
+    button.textContent = "批改中⋯⋯";
+    ET.showNotice($("notice"), "");
+    try {
+      var body = { answer: cleaned() };
+      if (topic.id != null) body.topic_id = topic.id; else { body.topic_text = topic.content; body.topic_to = topic.to; }
+      renderResult(await ET.api("/api/sowhat", body));
+    } catch (error) {
+      ET.showNotice($("notice"), error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "交卷";
+    }
+  }
+
+  async function newTopic() {
+    var buttons = [$("new-topic"), $("next")];
+    buttons.forEach(function (b) { b.disabled = true; });
+    $("topic-title").textContent = "換題中⋯⋯";
+    try {
+      showTopic(await ET.api("/api/sowhat/topic", { current_id: topic ? topic.id : null }));
+      $("in-answer").value = "";
+      resetResult();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      $("topic-title").textContent = topic ? topic.title : "";
+      ET.showNotice($("notice"), error.message);
+    } finally {
+      buttons.forEach(function (b) { b.disabled = false; });
+    }
+  }
+
+  var box = $("in-answer");
+  box.addEventListener("input", function () {
+    if (/[\r\n]/.test(box.value)) box.value = box.value.replace(/[\r\n]+/g, "");
+    updateCount();
+  });
+  box.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    if (!reviewed) $("write-form").requestSubmit();
+  });
+  $("write-form").addEventListener("submit", submit);
+  $("clear").addEventListener("click", function () { box.value = ""; updateCount(); box.focus(); });
+  $("revise").addEventListener("click", function () { resetResult(); box.focus(); });
+  $("next").addEventListener("click", newTopic);
+  $("new-topic").addEventListener("click", newTopic);
+
+  ET.meta().then(function (info) {
+    mode = info.mode;
+    ET.showMode(info);
+    showTopic(info.first_sowhat);
+    updateCount();
+  }).catch(function () {
+    ET.showMode(null);
+    $("topic-title").textContent = "題目暫時載不出來，請重新整理頁面。";
+  });
+})();
+</script>
+</body>
+</html>

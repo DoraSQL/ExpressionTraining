@@ -1,4 +1,4 @@
-"""批改邏輯：接話練習、長話短說、三句話說清楚。
+"""批改邏輯：接話練習、長話短說、三句話說清楚、補一句所以呢。
 
 每個函式都收一個 llm 參數：
 - llm 是函式：請 AI 批改，回傳 mode="ai" 的結果（有分數）。
@@ -15,6 +15,10 @@ from .content import (
     REPLY_PROMPT,
     SCENES,
     STORIES,
+    SOWHAT_PARTS,
+    SOWHAT_PROMPT,
+    SOWHAT_TOPIC_PROMPT,
+    SOWHAT_TOPICS,
     STORY_PROMPT,
     SUMMARY_LIMIT,
     SUMMARY_PROMPT,
@@ -28,7 +32,11 @@ from .llm import LLM, LLMError, parse_json
 SUMMARY_PASS_SCORE = 70
 THREE_PASS_SCORE = 70       # 三句話的平均分
 THREE_PART_PASS_SCORE = 60  # 每一句至少要到幾分，才算「這一句做到了」
+SOWHAT_PASS_SCORE = 70       # 補一句所以呢的平均分
+SOWHAT_PART_PASS_SCORE = 60  # 兩項分數各自至少要到幾分
+SOWHAT_MAX_CHARS = 80        # AI 示範的那一句最多幾字
 _SCENES_BY_ID = {scene["id"]: scene for scene in SCENES}
+_SOWHAT_BY_ID = {topic["id"]: topic for topic in SOWHAT_TOPICS}
 _STORIES_BY_ID = {story["id"]: story for story in STORIES}
 _TOPICS_BY_ID = {topic["id"]: topic for topic in THREE_TOPICS}
 
@@ -395,6 +403,113 @@ def next_topic(current_id: Optional[int] = None, llm: Optional[LLM] = None) -> d
     ids = [topic["id"] for topic in THREE_TOPICS]
     index = (ids.index(current_id) + 1) % len(ids) if current_id in ids else 0
     return {**public_topic(THREE_TOPICS[index]), "source": "offline"}
+
+
+# ---------------------------------------------------------------- 補一句所以呢
+
+def get_sowhat_topic(topic_id: int) -> dict:
+    try:
+        return _SOWHAT_BY_ID[topic_id]
+    except KeyError:
+        raise NotFound(f"沒有第 {topic_id} 題") from None
+
+
+def public_sowhat_topic(topic: dict) -> dict:
+    """給畫面用的題目（不含參考答案）。"""
+    return {
+        "id": topic.get("id"),
+        "title": topic["title"],
+        "to": topic["to"],
+        "content": topic["content"],
+        "length": count_chars(topic["content"]),
+    }
+
+
+def _clean_sowhat_reference(value) -> Optional[str]:
+    """AI 的示範必須是剛好一句、而且夠短；不然不能當示範。"""
+    text = _text(value, 200)
+    if count_sentences(text) != 1 or count_chars(text) > SOWHAT_MAX_CHARS:
+        return None
+    return text
+
+
+def evaluate_sowhat(
+    answer: str,
+    topic_id: Optional[int] = None,
+    topic_text: Optional[str] = None,
+    topic_to: Optional[str] = None,
+    llm: Optional[LLM] = None,
+) -> dict:
+    """topic_id 是離線題目；topic_text / topic_to 是 AI 出的新題目（沒有預存的參考答案）。
+
+    「剛好一句」是程式數出來的，示範模式也照常檢查；
+    有沒有講出重點、對方知不知道怎麼辦，才交給 AI。
+    """
+    known = get_sowhat_topic(topic_id) if topic_id is not None else None
+    content = known["content"] if known else (topic_text or "").strip()
+    if not content:
+        raise NotFound("沒有題目內容")
+    to = known["to"] if known else (topic_to or "").strip() or "對方"
+
+    text = (answer or "").strip()
+    sentences = count_sentences(text)
+    base = {"text": text, "sentences": sentences, "single": sentences == 1}
+    fallback_reference = known["reference"] if known else None
+
+    def demo(ai_failed: bool = False) -> dict:
+        return {**base, "mode": "demo", "ai_failed": ai_failed, "passed": None, "reference": fallback_reference}
+
+    if llm is None:
+        return demo()
+    prompt = SOWHAT_PROMPT.format(content=content, to=to, answer=text)
+    try:
+        data = parse_json(llm(prompt))
+    except LLMError:
+        return demo(ai_failed=True)
+
+    scores, notes = {}, {}
+    for part in SOWHAT_PARTS:
+        item = data.get(part["key"])
+        item = item if isinstance(item, dict) else {}
+        scores[part["key"]] = _score(item.get("score"))
+        notes[part["key"]] = _text(item.get("note"), 120)
+    overall = round(sum(scores.values()) / len(scores))
+
+    annotations = _quoted_items(data.get("annotations"), text, "note", 3)
+    for item in annotations:
+        item.setdefault("kind", "fix")
+
+    return {
+        **base,
+        "mode": "ai",
+        "ai_failed": False,
+        "scores": {**scores, "overall": overall},
+        "notes": notes,
+        "pass_score": SOWHAT_PASS_SCORE,
+        "part_pass_score": SOWHAT_PART_PASS_SCORE,
+        "passed": base["single"]
+        and all(score >= SOWHAT_PART_PASS_SCORE for score in scores.values())
+        and overall >= SOWHAT_PASS_SCORE,
+        "comment": _text(data.get("comment")),
+        "annotations": annotations,
+        "reference": _clean_sowhat_reference(data.get("reference")) or fallback_reference,
+        "tip": _text(data.get("tip"), 60),
+    }
+
+
+def next_sowhat_topic(current_id: Optional[int] = None, llm: Optional[LLM] = None) -> dict:
+    """換一題。有 AI 就請它寫新的；沒有或失敗，就輪到下一題離線題目。"""
+    if llm is not None:
+        try:
+            data = parse_json(llm(SOWHAT_TOPIC_PROMPT))
+            title, to, content = _text(data.get("title"), 30), _text(data.get("to"), 20), _text(data.get("content"), 300)
+            if title and to and count_chars(content) >= 50:
+                return {**public_sowhat_topic({"title": title, "to": to, "content": content}), "source": "ai"}
+        except LLMError:
+            pass
+    ids = [topic["id"] for topic in SOWHAT_TOPICS]
+    index = (ids.index(current_id) + 1) % len(ids) if current_id in ids else 0
+    return {**public_sowhat_topic(SOWHAT_TOPICS[index]), "source": "offline"}
 
 
 def next_story(current_id: Optional[int] = None, llm: Optional[LLM] = None) -> dict:

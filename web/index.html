@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>表達特訓</title>
-<meta name="description" content="寫下你想說的話，用紅筆批改給你看：練接話、練長話短說、練三句話說清楚。">
+<meta name="description" content="寫下你想說的話，用紅筆批改給你看：練接話、練長話短說、練三句話說清楚、練補一句所以呢。">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,6 +59,11 @@
   ol.tri .what { font-size: .82rem; letter-spacing: .15em; color: var(--red); }
   ol.tri .say { font-family: var(--hand); font-size: 1.2rem; line-height: 1.7; }
 
+  /* 練習四：事實在上，所以呢在下 */
+  .so { border-top: 2px solid var(--rule); border-bottom: 3px double var(--rule); padding: 14px 0 18px; }
+  .so .facts { margin: 0 0 14px; line-height: 1.9; color: var(--soft); }
+  .so .say { margin: 0; font-family: var(--hand); font-size: 1.3rem; line-height: 1.8; color: var(--red); }
+
   /* 批改範例 */
   .marked { display: grid; grid-template-columns: 7fr 5fr; gap: 56px; padding: 56px 0 72px; }
   .reply { font-family: var(--hand); font-size: 1.35rem; line-height: 2.2; margin: 14px 0 0; }
@@ -102,6 +107,7 @@
       <a href="reply.html">接話練習</a>
       <a href="short.html">長話短說</a>
       <a href="three.html">三句話</a>
+      <a href="sowhat.html">所以呢</a>
       <a class="opt" href="#marked">批改範例</a>
       <a href="record.html">我的紀錄</a>
     </nav>
@@ -160,6 +166,21 @@
         <li><b>二</b><span class="what">為什麼重要</span><span class="say">照原價出貨，這張單大約會虧十二萬。</span></li>
         <li><b>三</b><span class="what">要對方做什麼</span><span class="say">請您今天決定要不要跟大海重談價格，我先準備好兩個方案。</span></li>
       </ol>
+    </div>
+
+    <div class="three sowhat" id="sowhat">
+      <section>
+        <p class="kicker">練習四</p>
+        <h2>補一句「所以呢」</h2>
+        <p class="intro">給你一段只有事實的話，你補上剛好一句：所以呢？說出結論，讓對方知道怎麼辦。光把事實再講一遍，不算。</p>
+        <a class="btn" href="sowhat.html">補第一句</a>
+      </section>
+      <div class="so" aria-label="範例">
+        <p class="label">只有事實</p>
+        <p class="facts">這週客服收到 42 件客訴，其中 28 件都是在問退貨進度。退貨流程實際要 10 個工作天，官網上寫的卻是 5 個工作天。</p>
+        <p class="label">補上的那一句</p>
+        <p class="say">客訴多半來自官網寫 5 天、實際要 10 天的落差，建議這週內先把官網說明改成實際天數。</p>
+      </div>
     </div>
 
     <div class="marked" id="marked">
