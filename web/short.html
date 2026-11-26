@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>長話短說｜表達特訓</title>
+<meta name="description" content="一百五十格稿紙：把一段混亂的職場狀況，用 150 字講清楚。">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  /* 讀的順序：右邊直書標題 → 中間稿紙 → 左邊題目。手機上改成 標題 → 題目 → 稿紙 */
+  .desk { display: grid; grid-template-columns: 270px minmax(0, 1fr) auto; grid-template-areas: "story sheet title"; gap: 44px; padding: 48px 0 56px; align-items: start; }
+  .title { grid-area: title; writing-mode: vertical-rl; font-size: clamp(2.1rem, 3.4vw, 3.1rem); line-height: 1.5; letter-spacing: .14em; height: 9.2em; }
+  .title small { display: block; font-family: var(--hand); font-weight: 400; font-size: 1.02rem; letter-spacing: .1em; color: var(--soft); margin-right: .8em; }
+  .story { grid-area: story; }
+  .work { grid-area: sheet; min-width: 0; }
+
+  .story h2 { font-size: 1.15rem; margin: 0 0 10px; line-height: 1.5; }
+  .story .text { font-size: .95rem; line-height: 1.9; color: var(--body); border-left: 3px solid var(--grid); padding-left: 12px; margin: 0; text-align: justify; }
+  .story .meta { font-size: .82rem; color: var(--soft); margin: 8px 0 22px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .story .label { color: var(--grid); font-weight: 600; }
+  .story ol { margin: 0 0 22px; padding-left: 1.4em; font-family: var(--hand); font-size: 1.05rem; }
+
+  /* 稿紙：先寫右邊那一行，由上而下 */
+  .sheet { --cols: 15; --rows: 10; position: relative; border: 2px solid var(--grid); padding: 10px; background: var(--paper-hi); }
+  .cells { display: grid; grid-auto-flow: column; direction: rtl; grid-template-rows: repeat(var(--rows), 1fr); grid-template-columns: repeat(var(--cols), 1fr); column-gap: 7px; }
+  .cells span { direction: ltr; aspect-ratio: 1; border: 1px solid var(--grid-soft); border-top-width: 0; display: flex; align-items: center; justify-content: center; font-family: var(--hand); font-size: clamp(.8rem, 1.8vw, 1.45rem); line-height: 1; position: relative; }
+  .cells span:nth-child(10n+1) { border-top-width: 1px; }
+  .cells span.cut { color: var(--faint); }
+  .cells span.cut::after { content: ""; position: absolute; left: 50%; top: -1px; bottom: -1px; border-left: 2px solid var(--red); }
+  .cells span.cursor { background: var(--tint); }
+  .sheetfoot { display: flex; justify-content: space-between; gap: 10px; font-size: .85rem; color: var(--grid); padding: 8px 2px 0; }
+  .sheetfoot b { font-weight: 900; font-variant-numeric: tabular-nums; }
+  .sheetfoot .bad { color: var(--red); }
+
+  /* 印章：交卷後蓋在稿紙左下角 */
+  .stamp { position: absolute; left: -34px; bottom: -46px; width: 88px; height: 88px; border: 3px solid var(--red); border-radius: 8px; color: var(--red); background: rgba(252, 247, 236, .85); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-8deg); line-height: 1.1; pointer-events: none; }
+  .stamp b { font-size: 2.1rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+  .stamp small { font-size: .72rem; letter-spacing: .15em; margin-top: 4px; }
+
+  .write { margin-top: 18px; }
+  .write label { display: block; font-size: .95rem; color: var(--soft); margin-bottom: 2px; }
+  .write textarea { width: 100%; min-height: 96px; border: 0; border-bottom: 2px solid var(--ink); background: transparent; font-family: var(--hand); font-size: 1.15rem; line-height: 1.8; padding: 4px 2px; resize: vertical; outline: 0; color: var(--ink); }
+  .write textarea:focus { border-bottom-color: var(--red); }
+  .write.reviewed label { visibility: hidden; }
+  .write textarea[readonly] { color: var(--soft); border-bottom-color: var(--hair); }
+  .actions { display: flex; align-items: center; gap: 22px; margin-top: 16px; flex-wrap: wrap; }
+
+  /* 批改結果 */
+  .result { border-top: 1px solid var(--grid); padding: 44px 0 56px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; }
+  .result h2 { font-size: 1.5rem; }
+  .comment { margin: 0 0 22px; }
+  ul.wordy { list-style: none; margin: 0 0 22px; padding: 0; }
+  ul.wordy li { padding: 10px 0; border-top: 1px solid var(--hair); display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: baseline; font-family: var(--hand); font-size: 1.08rem; }
+  ul.wordy .from { text-decoration: line-through; text-decoration-color: var(--red); text-decoration-thickness: 2px; color: var(--soft); }
+  ul.wordy .arrow { color: var(--red); font-family: var(--serif); }
+  ul.wordy .to { color: var(--red); }
+  .tip { font-family: var(--hand); font-size: 1.25rem; color: var(--red); margin: 0; }
+  table.score { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
+  table.score td { padding: 8px 0; border-bottom: 1px solid var(--hair); }
+  table.score td:last-child { text-align: right; font-weight: 900; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
+  table.score tr.total td { border-bottom: 3px double var(--rule); }
+  .passline { font-size: .85rem; color: var(--soft); margin: 0 0 26px; }
+  .points { list-style: none; margin: 0 0 26px; padding: 0; }
+  .points li { padding: 6px 0 6px 1.6em; text-indent: -1.6em; border-bottom: 1px solid var(--hair); font-size: .95rem; }
+  .points li::before { content: "□"; color: var(--grid); margin-right: .6em; }
+  .demo-note { font-size: .92rem; color: var(--soft); border-left: 3px solid var(--hair); padding-left: 12px; margin: 0 0 22px; }
+  .sheet.ref { --cols: 15; --rows: 10; }
+  .sheet.ref .cells span { font-size: clamp(.7rem, 1.2vw, 1rem); color: var(--body); }
+  .ref-wrap { margin-top: 6px; }
+
+  [hidden] { display: none !important; }
+
+  @media (max-width: 900px) {
+    .desk { grid-template-columns: 1fr; grid-template-areas: "title" "story" "sheet"; gap: 28px; padding: 30px 0 40px; }
+    .title { writing-mode: horizontal-tb; height: auto; font-size: 2.1rem; letter-spacing: .06em; line-height: 1.45; }
+    .title small { margin: 8px 0 0; }
+    .sheet, .sheet.ref { --cols: 10; --rows: 15; }
+    .cells { column-gap: 5px; }
+    .cells span { font-size: 4.2vw; }
+    .sheet.ref .cells span { font-size: 3.6vw; }
+    .cells span:nth-child(10n+1) { border-top-width: 0; }
+    .cells span:nth-child(15n+1) { border-top-width: 1px; }
+    .stamp { left: auto; right: -6px; bottom: -26px; width: 78px; height: 78px; }
+    .stamp b { font-size: 1.7rem; }
+    .actions .btn { flex: 1 1 100%; text-align: center; }
+    .result { grid-template-columns: 1fr; gap: 32px; padding: 32px 0 44px; }
+    ul.wordy li { grid-template-columns: 1fr; gap: 0; }
+    ul.wordy .arrow { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <a class="name" href="./">表達特訓</a>
+    <nav aria-label="主選單">
+      <a href="reply.html">接話練習</a>
+      <a href="short.html" aria-current="page">長話短說</a>
+      <a href="three.html">三句話</a>
+      <a href="record.html">我的紀錄</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="desk">
+      <h1 class="title">一百五十格，<br>把話說清楚。<small>寫滿就停，寫不完就刪。</small></h1>
+
+      <aside class="story" aria-labelledby="story-title">
+        <p class="label">題目</p>
+        <h2 id="story-title">載入中⋯⋯</h2>
+        <p class="text" id="story-text"></p>
+        <p class="meta"><span>原文 <span id="story-len">0</span> 字</span><button class="textlink" id="new-story" type="button">換一題</button></p>
+        <p class="label">寫法</p>
+        <ol>
+          <li>先講出了什麼事</li>
+          <li>再講卡在哪裡</li>
+          <li>最後講現在先做什麼</li>
+        </ol>
+      </aside>
+
+      <section class="work" aria-label="作答">
+        <div class="sheet" id="sheet">
+          <div class="cells" id="cells" aria-hidden="true"></div>
+          <div class="sheetfoot"><span>共 <span id="limit">150</span> 格</span><span>已用 <b id="used">0</b> 格　<b id="left">餘 150 格</b></span></div>
+          <div class="stamp" id="stamp" hidden><b id="stamp-score"></b><small id="stamp-label"></small></div>
+        </div>
+        <form class="write" id="write-form" autocomplete="off">
+          <label for="summary">在這裡打字，字會一格一格落進稿紙。</label>
+          <textarea id="summary" maxlength="600" placeholder="出了什麼事？卡在哪？現在先做什麼？"></textarea>
+          <div class="actions" id="write-actions">
+            <button class="btn" id="submit" type="submit">交卷</button>
+            <button class="textlink" id="clear" type="button">清空</button>
+          </div>
+          <div class="actions" id="after-actions" hidden>
+            <button class="btn" id="revise" type="button">改一改再交</button>
+            <button class="textlink" id="next" type="button">換一題</button>
+          </div>
+        </form>
+        <p class="notice" id="notice" role="alert" hidden></p>
+      </section>
+    </div>
+
+    <section class="result" id="result" hidden aria-live="polite">
+      <div>
+        <p class="kicker">批改</p>
+        <h2 id="result-title">交卷了</h2>
+        <p class="demo-note" id="demo-note" hidden></p>
+        <p class="comment" id="comment" hidden></p>
+        <div id="wordy-box" hidden>
+          <p class="label">可以刪的地方（稿紙上已用紅筆劃掉）</p>
+          <ul class="wordy" id="wordy"></ul>
+        </div>
+        <p class="tip" id="tip" hidden></p>
+      </div>
+      <div>
+        <div id="score-box" hidden>
+          <p class="label">分數</p>
+          <table class="score" id="score"></table>
+          <p class="passline" id="passline"></p>
+        </div>
+        <div id="points-box" hidden>
+          <p class="label">對照看看，這三件事你都寫到了嗎？</p>
+          <ul class="points" id="points"></ul>
+        </div>
+        <div id="ref-box" hidden>
+          <p class="label">參考寫法（<span id="ref-len"></span> 字）</p>
+          <div class="ref-wrap"><div class="sheet ref"><div class="cells" id="ref-cells"></div></div></div>
+          <p class="sr-only" id="ref-text"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>表達特訓 · 長話短說</span>
+    <span class="mode" data-mode>確認批改模式中⋯⋯</span>
+  </footer>
+</div>
+
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var LIMIT = 150;
+  var story = null, mode = "demo", reviewed = false;
+
+  function chars(text) { return Array.from(String(text || "").replace(/\s/g, "")); }
+
+  function buildCells(container, count) {
+    container.innerHTML = "";
+    for (var k = 0; k < count; k++) container.appendChild(document.createElement("span"));
+  }
+
+  /* 把文字填進格子；cutSet 裡的位置畫上紅色刪除線 */
+  function paint(container, text, cutSet) {
+    var list = chars(text), boxes = container.children;
+    for (var k = 0; k < boxes.length; k++) {
+      boxes[k].textContent = list[k] || "";
+      boxes[k].classList.toggle("cut", !!(cutSet && cutSet.has(k)));
+      boxes[k].classList.remove("cursor");
+    }
+    if (!reviewed && list.length < boxes.length && container === $("cells")) boxes[list.length].classList.add("cursor");
+    return list.length;
+  }
+
+  function updateSheet() {
+    var n = paint($("cells"), $("summary").value);
+    var over = n - LIMIT;
+    $("used").textContent = Math.min(n, LIMIT);
+    $("left").textContent = over > 0 ? "超出 " + over + " 字" : "餘 " + (LIMIT - n) + " 格";
+    $("left").classList.toggle("bad", over > 0);
+  }
+
+  /* 找出每個贅字片段在「去掉空白後」的位置 */
+  function cutPositions(text, wordy) {
+    var flat = chars(text).join(""), set = new Set();
+    (wordy || []).forEach(function (w) {
+      var q = chars(w.quote).join("");
+      var at = q ? flat.indexOf(q) : -1;
+      if (at < 0) return;
+      var offset = Array.from(flat.slice(0, at)).length, len = Array.from(q).length;
+      for (var k = 0; k < len; k++) set.add(offset + k);
+    });
+    return set;
+  }
+
+  function showStory(data) {
+    story = data;
+    $("story-title").textContent = data.title;
+    $("story-text").textContent = data.content;
+    $("story-len").textContent = data.length;
+  }
+
+  function resetResult() {
+    reviewed = false;
+    $("write-form").classList.remove("reviewed");
+    $("summary").readOnly = false;
+    $("write-actions").hidden = false;
+    $("after-actions").hidden = true;
+    $("result").hidden = true;
+    $("stamp").hidden = true;
+    ET.showNotice($("notice"), "");
+    updateSheet();
+  }
+
+  function renderResult(result) {
+    reviewed = true;
+    $("write-form").classList.add("reviewed");
+    $("summary").readOnly = true;
+    $("write-actions").hidden = true;
+    $("after-actions").hidden = false;
+    $("result").hidden = false;
+
+    var ai = result.mode === "ai";
+    var cut = cutPositions($("summary").value, result.wordy);
+    paint($("cells"), $("summary").value, cut);
+
+    $("stamp").hidden = !ai;
+    if (ai) {
+      $("stamp-score").textContent = result.scores.overall;
+      $("stamp-label").textContent = result.passed ? "過關" : (result.within_limit ? "再改改" : "超過字數");
+      $("score").innerHTML =
+        "<tr><td>抓重點</td><td>" + result.scores.focus + "</td></tr>" +
+        "<tr><td>夠精簡</td><td>" + result.scores.concise + "</td></tr>" +
+        '<tr class="total"><td>總分</td><td>' + result.scores.overall + "</td></tr>";
+      $("passline").textContent = result.pass_score + " 分、而且在 " + result.limit + " 字以內才算過關";
+    }
+    $("score-box").hidden = !ai;
+
+    var title;
+    if (!result.within_limit) title = "多了 " + result.over_by + " 個字";
+    else if (ai) title = result.passed ? "過關，" + result.count + " 個字講完了" : "字數可以，內容再整理一下";
+    else title = result.count + " 個字，在限制以內";
+    $("result-title").textContent = title;
+
+    $("demo-note").hidden = ai;
+    $("demo-note").textContent = result.ai_failed
+      ? "AI 這次沒有回應，字數檢查照常；先用下面的重點和參考寫法自己對照。"
+      : "現在是示範模式：字數檢查是真的，但不打分數。用右邊的三個重點和參考寫法對照自己的版本。";
+
+    $("comment").textContent = result.comment || "";
+    $("comment").hidden = !result.comment;
+    var wordy = result.wordy || [];
+    $("wordy").innerHTML = wordy.map(function (w) {
+      return '<li><span class="from">' + ET.esc(w.quote) + '</span><span class="arrow">→</span><span class="to">' + ET.esc(w.suggestion) + "</span></li>";
+    }).join("");
+    $("wordy-box").hidden = wordy.length === 0;
+    $("tip").textContent = result.tip ? "口訣：" + result.tip : "";
+    $("tip").hidden = !result.tip;
+
+    var points = result.points || [];
+    $("points").innerHTML = points.map(function (p) { return "<li>" + ET.esc(p) + "</li>"; }).join("");
+    $("points-box").hidden = points.length === 0;
+
+    if (result.reference) {
+      paint($("ref-cells"), result.reference);
+      $("ref-len").textContent = ET.countChars(result.reference);
+      $("ref-text").textContent = result.reference;
+    }
+    $("ref-box").hidden = !result.reference;
+
+    ET.records.add({
+      type: "summary", id: story.id, title: story.title, mode: mode,
+      score: ai ? result.scores.overall : null, passed: ai ? result.passed : null,
+      summary: $("summary").value, result: result
+    });
+    $("revise").focus({ preventScroll: true });
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    var text = $("summary").value;
+    if (!text.trim()) {
+      ET.showNotice($("notice"), "稿紙還是空的，先寫一點再交卷。");
+      $("summary").focus();
+      return;
+    }
+    var button = $("submit");
+    button.disabled = true;
+    button.textContent = "批改中⋯⋯";
+    ET.showNotice($("notice"), "");
+    try {
+      var body = { summary: text };
+      if (story.id != null) body.story_id = story.id; else body.story_text = story.content;
+      renderResult(await ET.api("/api/summary", body));
+    } catch (error) {
+      ET.showNotice($("notice"), error.message);
+    } finally {
+      button.disabled = false;
+      button.textContent = "交卷";
+    }
+  }
+
+  async function newStory() {
+    var buttons = [$("new-story"), $("next")];
+    buttons.forEach(function (b) { b.disabled = true; });
+    $("story-title").textContent = "換題中⋯⋯";
+    try {
+      showStory(await ET.api("/api/story", { current_id: story ? story.id : null }));
+      $("summary").value = "";
+      resetResult();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (error) {
+      $("story-title").textContent = story ? story.title : "";
+      ET.showNotice($("notice"), error.message);
+    } finally {
+      buttons.forEach(function (b) { b.disabled = false; });
+    }
+  }
+
+  buildCells($("cells"), LIMIT);
+  buildCells($("ref-cells"), LIMIT);
+  $("summary").addEventListener("input", updateSheet);
+  $("summary").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !reviewed) $("write-form").requestSubmit();
+  });
+  $("write-form").addEventListener("submit", submit);
+  $("clear").addEventListener("click", function () { $("summary").value = ""; updateSheet(); $("summary").focus(); });
+  $("revise").addEventListener("click", function () { resetResult(); $("summary").focus(); });
+  $("next").addEventListener("click", newStory);
+  $("new-story").addEventListener("click", newStory);
+
+  ET.meta().then(function (info) {
+    mode = info.mode;
+    LIMIT = info.summary_limit;
+    $("limit").textContent = LIMIT;
+    ET.showMode(info);
+    showStory(info.first_story);
+    updateSheet();
+  }).catch(function () {
+    ET.showMode(null);
+    $("story-title").textContent = "題目暫時載不出來，請重新整理頁面。";
+  });
+})();
+</script>
+</body>
+</html>

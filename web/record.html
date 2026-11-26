@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的紀錄｜表達特訓</title>
+<meta name="description" content="你在這台電腦上的練習紀錄。">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;900&family=LXGW+WenKai+TC&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+  .ledger, .ledger-head { --cols: 9.5rem 6rem minmax(0, 1fr) 4rem 5rem 1.2rem; }
+  .head { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; padding: 52px 0 36px; border-bottom: 1px solid var(--rule); align-items: end; }
+  .head h1 { font-size: clamp(2rem, 3.4vw, 2.8rem); margin-bottom: 10px; }
+  .head p { margin: 0; color: var(--soft); max-width: 24em; }
+  .tally { display: grid; grid-template-columns: repeat(4, 1fr); border-left: 1px solid var(--hair); }
+  .tally div { padding: 0 20px; border-right: 1px solid var(--hair); }
+  .tally b { display: block; font-size: 2.6rem; font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .tally span { font-size: .85rem; color: var(--soft); }
+
+  /* 成績簿：一行一次練習 */
+  .ledger { margin: 0; padding: 0; list-style: none; }
+  .ledger > li { border-bottom: 1px solid var(--hair); }
+  .ledger summary { display: grid; grid-template-columns: var(--cols); gap: 16px; align-items: baseline; padding: 14px 0; cursor: pointer; list-style: none; }
+  .ledger summary::-webkit-details-marker { display: none; }
+  .ledger summary::after { content: "＋"; color: var(--soft); text-align: right; }
+  .ledger details[open] summary::after { content: "－"; }
+  .ledger summary:hover .t { color: var(--red); }
+  .ledger .d { color: var(--soft); font-size: .88rem; font-variant-numeric: tabular-nums; }
+  .ledger .k { font-size: .88rem; }
+  .ledger .t { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ledger .s { text-align: right; font-weight: 900; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+  .ledger .s.none { font-weight: 400; font-size: .85rem; color: var(--soft); }
+  .ledger .r { font-size: .85rem; color: var(--soft); }
+  .ledger .r.ok { color: var(--grid); font-weight: 600; }
+  .ledger .r.no { color: var(--red); }
+  .ledger-head { display: grid; grid-template-columns: var(--cols); gap: 16px; padding: 26px 0 8px; border-bottom: 1px solid var(--rule); font-size: .8rem; letter-spacing: .15em; color: var(--soft); }
+  .ledger-head span:nth-child(4) { text-align: right; }
+
+  .detail { padding: 4px 0 26px calc(15.5rem + 32px); }
+  .detail .turn { padding: 10px 0; border-top: 1px dashed var(--hair); }
+  .detail .turn:first-child { border-top: 0; }
+  .detail p { margin: 0; }
+  .detail .line { color: var(--soft); font-size: .95rem; }
+  .detail .mine { font-family: var(--hand); font-size: 1.12rem; margin-top: 2px !important; }
+  .detail .ref { font-family: var(--hand); color: var(--red); margin-top: 6px !important; font-size: 1rem; }
+  .detail .ref::before { content: "參考　"; font-family: var(--serif); font-size: .78rem; letter-spacing: .1em; }
+
+  .empty { padding: 56px 0 72px; }
+  .empty p { font-size: 1.15rem; margin: 0 0 22px; }
+  .empty .actions { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; }
+  .tools { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px 0 48px; font-size: .9rem; color: var(--soft); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 860px) {
+    .head { grid-template-columns: 1fr; gap: 28px; padding: 34px 0 28px; }
+    .tally { border-left: 0; grid-template-columns: repeat(2, 1fr); row-gap: 18px; }
+    .tally div { padding: 0 12px 0 0; border-right: 0; }
+    .tally b { font-size: 2rem; }
+    .ledger-head { display: none; }
+    .ledger summary { grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
+    .ledger summary::after { display: none; }
+    .ledger .d { grid-column: 1; grid-row: 1; }
+    .ledger .k { display: none; }
+    .ledger .t { grid-column: 1; grid-row: 2; white-space: normal; }
+    .ledger .s { grid-column: 2; grid-row: 1 / 3; align-self: center; }
+    .ledger .r { grid-column: 1; grid-row: 3; }
+    .detail { padding: 0 0 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="mast">
+    <a class="name" href="./">表達特訓</a>
+    <nav aria-label="主選單">
+      <a href="reply.html">接話練習</a>
+      <a href="short.html">長話短說</a>
+      <a href="three.html">三句話</a>
+      <a href="record.html" aria-current="page">我的紀錄</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="head">
+      <div>
+        <h1>成績簿</h1>
+        <p>每練完一題就記一行。紀錄只存在這台電腦的瀏覽器裡，不會上傳。</p>
+      </div>
+      <div class="tally" id="tally">
+        <div><b id="t-count">0</b><span>練習次數</span></div>
+        <div><b id="t-scenes">0／4</b><span>接話過關題數</span></div>
+        <div><b id="t-best">—</b><span>長話短說最高分</span></div>
+        <div><b id="t-three">—</b><span>三句話最高分</span></div>
+      </div>
+    </div>
+
+    <div id="has-records" hidden>
+      <div class="ledger-head" aria-hidden="true"><span>日期</span><span>練習</span><span>題目</span><span>分數</span><span>結果</span><span></span></div>
+      <ul class="ledger" id="ledger"></ul>
+      <div class="tools">
+        <span>示範模式的練習不計分，分數欄會顯示「示範」。</span>
+        <button class="textlink" id="clear" type="button">清除全部紀錄</button>
+      </div>
+    </div>
+
+    <div class="empty" id="empty" hidden>
+      <p>還沒有紀錄。練完一題，這裡就會多一行。</p>
+      <div class="actions">
+        <a class="btn" href="reply.html?scene=1">從第一題開始</a>
+        <a class="textlink" href="short.html">先試 150 字摘要 →</a>
+        <a class="textlink" href="three.html">三句話說清楚 →</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>表達特訓 · 我的紀錄</span>
+    <span class="mode" data-mode>確認批改模式中⋯⋯</span>
+  </footer>
+</div>
+
+<script src="assets/common.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var TOTAL_SCENES = 4;
+
+  function when(iso) {
+    var d = new Date(iso);
+    if (isNaN(d)) return "";
+    var pad = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+  }
+
+  function detailHtml(r) {
+    if (r.type === "reply") {
+      return (r.rounds || []).map(function (t) {
+        var score = t.result && t.result.scores ? "（" + t.result.scores.overall + " 分）" : "";
+        return '<div class="turn"><p class="line">對方：「' + ET.esc(t.line) + "」</p>" +
+          '<p class="mine">你：' + ET.esc(t.reply) + " " + score + "</p>" +
+          (t.result && t.result.reference ? '<p class="ref">' + ET.esc(t.result.reference) + "</p>" : "") + "</div>";
+      }).join("");
+    }
+    var res = r.result || {};
+    if (r.type === "three") {
+      var names = { what: "發生什麼", why: "為什麼重要", ask: "要對方做什麼" };
+      var ref = res.reference;
+      return ["what", "why", "ask"].map(function (k, i) {
+        var part = (res.parts || []).filter(function (p) { return p.key === k; })[0];
+        var flag = part && part.ok === false ? "（沒做到）" : "";
+        return '<div class="turn"><p class="line">' + "一二三".charAt(i) + "　" + names[k] + flag + "</p>" +
+          '<p class="mine">' + ET.esc((r.texts || {})[k]) + "</p>" +
+          (ref && ref[k] ? '<p class="ref">' + ET.esc(ref[k]) + "</p>" : "") + "</div>";
+      }).join("");
+    }
+    return '<div class="turn"><p class="line">你寫了 ' + (res.count || ET.countChars(r.summary)) + " 字</p>" +
+      '<p class="mine">' + ET.esc(r.summary) + "</p>" +
+      (res.reference ? '<p class="ref">' + ET.esc(res.reference) + "</p>" : "") + "</div>";
+  }
+
+  function render() {
+    var list = ET.records.all();
+    $("has-records").hidden = list.length === 0;
+    $("empty").hidden = list.length > 0;
+
+    var passedScenes = new Set(list.filter(function (r) { return r.type === "reply" && r.passed; }).map(function (r) { return r.id; }));
+    function bestOf(type) {
+      var top = null;
+      list.forEach(function (r) { if (r.type === type && typeof r.score === "number" && (top === null || r.score > top)) top = r.score; });
+      return top;
+    }
+    var best = bestOf("summary"), bestThree = bestOf("three");
+    $("t-count").textContent = list.length;
+    $("t-scenes").textContent = passedScenes.size + "／" + TOTAL_SCENES;
+    $("t-best").textContent = best === null ? "—" : best;
+    $("t-three").textContent = bestThree === null ? "—" : bestThree;
+
+    $("ledger").innerHTML = list.map(function (r) {
+      var scored = typeof r.score === "number";
+      var result = r.passed === true ? '<span class="r ok">過關</span>'
+        : r.passed === false ? '<span class="r no">再練練</span>'
+        : '<span class="r">—</span>';
+      return "<li><details><summary>" +
+        '<span class="d">' + when(r.at) + "</span>" +
+        '<span class="k">' + ({ reply: "接話", three: "三句話" }[r.type] || "長話短說") + "</span>" +
+        '<span class="t">' + ET.esc(r.title || "") + "</span>" +
+        '<span class="s' + (scored ? "" : " none") + '">' + (scored ? r.score : "示範") + "</span>" +
+        result + "</summary>" +
+        '<div class="detail">' + detailHtml(r) + "</div></details></li>";
+    }).join("");
+  }
+
+  $("clear").addEventListener("click", function () {
+    if (window.confirm("確定要清除這台電腦上的全部練習紀錄嗎？清除後無法復原。")) {
+      ET.records.clear();
+      render();
+    }
+  });
+
+  render();
+  ET.meta().then(ET.showMode).catch(function () { ET.showMode(null); });
+})();
+</script>
+</body>
+</html>
