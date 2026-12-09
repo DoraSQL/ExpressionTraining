@@ -15,6 +15,7 @@
   --grid: #a9643f;
   --grid-soft: #e0bfa3;
   --serif: "Noto Serif TC", "PMingLiU", "新細明體", serif;
+  --sans: "Noto Sans TC", "Microsoft JhengHei", "微軟正黑體", "PingFang TC", sans-serif;
   --hand: "LXGW WenKai TC", "DFKai-SB", "標楷體", "BiauKai", serif;
   --wrap: 1180px;
   --gutter: 32px;
@@ -26,7 +27,7 @@ body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: 17px;
   line-height: 1.85;
 }
@@ -48,6 +49,8 @@ button { font: inherit; color: inherit; }
 .kicker { font-size: .82rem; letter-spacing: .25em; color: var(--red); margin: 0 0 6px; }
 .label { font-size: .82rem; letter-spacing: .2em; color: var(--soft); margin: 0 0 6px; }
 h1, h2, h3 { font-weight: 900; line-height: 1.4; margin: 0; }
+/* 大標題與題目大字維持宋體；其餘小字用黑體比較清楚 */
+h1, h2, h3, .mast .name, .said, .closing, .title, .draft p.sentence { font-family: var(--serif); }
 h2 { font-size: 1.9rem; margin-bottom: 12px; }
 .muted { color: var(--soft); }
 .hand { font-family: var(--hand); }
