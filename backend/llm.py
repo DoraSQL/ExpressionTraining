@@ -19,7 +19,25 @@ log = logging.getLogger("expression.llm")
 
 MAX_MODELS_TO_TRY = 3
 TIMEOUT_MS = 25_000
-_SKIP_WORDS = ("image", "tts", "audio", "live", "embedding", "vision", "robotics", "computer")
+# 這些名稱的模型不是拿來批改文字的，或免費方案不能用、行為不穩定（實測 omni 系列免費方案額度是 0）
+_SKIP_WORDS = (
+    "image", "tts", "audio", "live", "embedding", "vision", "robotics", "computer",
+    "omni", "preview", "exp", "transcribe", "banana", "customtools", "latest",
+    "argon", "carbon", "hydrogen", "neon", "pro",
+)
+
+
+def rank_models(names: list[str]) -> list[str]:
+    """把可用的模型名稱排出嘗試順序。
+
+    實測（2026-12）：flash-lite 約 2.5～4 秒回覆，一般 flash 要 45～88 秒（會逾時），
+    所以先用 flash-lite，再用 flash；同類中版本新的排前面。
+    """
+    usable = [n for n in names if "gemini" in n and not any(word in n for word in _SKIP_WORDS)]
+    lite = sorted([n for n in usable if "lite" in n], reverse=True)
+    flash = sorted([n for n in usable if "flash" in n and "lite" not in n], reverse=True)
+    rest = [n for n in usable if n not in lite and n not in flash]
+    return lite + flash + rest
 
 
 class LLMError(RuntimeError):
@@ -61,18 +79,13 @@ def _pick_models(client) -> list[str]:
             if actions and "generateContent" not in actions:
                 continue
             name = (model.name or "").removeprefix("models/")
-            if "gemini" not in name or any(word in name for word in _SKIP_WORDS):
-                continue
             names.append(name)
-        # flash 系列又快又便宜，排前面；同類中版本新的排前面
-        flash = sorted([n for n in names if "flash" in n and "lite" not in n], reverse=True)
-        rest = [n for n in names if n not in flash]
-        for name in flash + rest:
+        for name in rank_models(names):
             if name not in chosen:
                 chosen.append(name)
     except Exception as error:
         log.warning("列出 Gemini 模型失敗：%s: %s", type(error).__name__, error)
-    log.info("將依序嘗試的模型：%s", chosen[:MAX_MODELS_TO_TRY])
+    log.warning("將依序嘗試的模型：%s", chosen[:MAX_MODELS_TO_TRY])
     return chosen[:MAX_MODELS_TO_TRY]
 
 

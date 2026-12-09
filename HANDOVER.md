@@ -111,7 +111,10 @@
 ### 2026-12-09 後續：等待提示與「AI 沒有回應」問題
 
 - 使用者在線上版試「接話練習」，送出後出現「AI 這次沒有回應」。我用 API 重現：約 46 秒後回 `mode:demo, ai_failed:true`（連續兩次）。代表線上版呼叫 Gemini 失敗或逾時，**不是網路慢**。
-- **原因：不確定。** 原本 `backend/llm.py` 把 Gemini 的錯誤吞掉，看不到原因。已加上 `logging`（模型名稱、耗時、錯誤類型與訊息；不記錄金鑰），要到 Render 的 Logs 看。可能原因（都未證實）：金鑰填錯或沒填進 Render、配額用完、挑到的模型太慢（每個模型 `TIMEOUT_MS` = 25 秒，最多試 3 個）、Render 連 Gemini 被擋。
+- **原因（已查明）：** 看 Render Logs 加本機實測。①程式挑模型時依名字倒序排，挑到免費方案額度是 0 的 `omni` 系列（429）；②一般 `flash` 模型批改這題要 45～88 秒（實測 `gemini-3.8-flash` 61 秒、`3.7-flash` 86 秒、`3.5-flash` 45 秒），超過 `TIMEOUT_MS`（25 秒）就 504。金鑰本身是有效的。
+- **修法：** `backend/llm.py` 新增 `rank_models`，跳過 omni／preview／tts／image／latest／pro 等，先用 `flash-lite`（實測 `3.5-flash-lite` 約 3～4 秒、`3.1-flash-lite` 約 2.5 秒），再用一般 flash；新增 `tests/test_llm_pick.py`（共 140 個測試）。本機用真金鑰跑 `evaluate_reply` 成功，約 3～5 秒、分數與評語合理。
+- 注意：`gemini-2.5-flash`、`gemini-2.5-flash-lite` 對新用戶已 404 下架，不要手動設成 `GEMINI_MODEL`。模型清單會隨時間變，若又變慢，先看 Render Logs 的「模型 … 失敗」行。
+- 本機 Python 連 Google 曾出現 `CERTIFICATE_VERIFY_FAILED`（本機憑證問題，不影響 Render）；測試時是把 Windows 憑證匯出成 PEM 並設 `SSL_CERT_FILE`。**沒有查明本機憑證問題的根本原因：不確定。**
 - 前端加等待提示：`web/assets/common.js` 新增 `ET.startWait` / `ET.stopWait`，四個練習頁送出後按鈕改「AI 批改中⋯⋯」，下方顯示「AI 批改中，通常需要 10～30 秒，請耐心等候（已等待 N 秒）⋯⋯」，結束自動收起；示範模式不顯示秒數。頁尾的「AI 批改中」其實是模式標籤（一直顯示），不是載入狀態。
 - 用 Playwright 驅動 Edge 搭配故意延遲 4 秒的假 AI 驗證過接話練習頁；**其他三頁（短、三句、所以呢）只改了同樣的程式，沒有逐頁實測**：不確定。
 
