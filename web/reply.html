@@ -305,6 +305,7 @@
     show("comment", !!result.comment);
 
     var ai = result.mode === "ai";
+    ET.reportMode(result);
     show("score-box", ai);
     show("demo-box", !ai);
     if (ai) {

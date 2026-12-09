@@ -51,7 +51,7 @@
   .slot.reviewed textarea, .slot.reviewed .count { display: none; }
   .slot.reviewed .mine, .slot.reviewed .verdict { display: block; }
   .slot .mark { position: absolute; right: 4px; top: 8px; width: 2.9rem; height: 2.9rem; font-family: var(--hand); font-size: 2.5rem; line-height: 2.9rem; text-align: center; color: var(--red); pointer-events: none; }
-  .slot .mark.ok { border: 3px solid var(--grid); border-radius: 50%; color: var(--grid); font-size: 1.6rem; transform: rotate(-6deg); }
+  .slot .mark.ok { border: 3px solid var(--ink); border-radius: 50%; color: var(--ink); font-size: 1.6rem; transform: rotate(-6deg); }
   .slot .mark.no { transform: rotate(6deg); }
 
   .stamp { position: absolute; right: -8px; bottom: -78px; width: 92px; height: 92px; border: 3px solid var(--red); border-radius: 8px; color: var(--red); background: rgba(252, 247, 236, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(8deg); line-height: 1.1; pointer-events: none; }
@@ -252,6 +252,7 @@
   function renderResult(result) {
     reviewed = true;
     var ai = result.mode === "ai";
+    ET.reportMode(result);
     var ok = ai ? result.passed : result.single;
     $("slot").classList.add("reviewed");
     $("slot").classList.toggle("passed", ok);

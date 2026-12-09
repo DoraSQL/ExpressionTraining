@@ -82,6 +82,21 @@
     el.textContent = ai ? "AI 批改中" : "示範模式：給參考講法，不打分數";
   }
 
+  /**
+   * 每次收到批改結果就呼叫：頁尾標籤要跟「這一次」的結果一致。
+   * 頁面載入時只知道伺服器有沒有金鑰，AI 臨時失敗、退回示範內容時，標籤也要跟著變。
+   */
+  function reportMode(result) {
+    var el = document.querySelector("[data-mode]");
+    if (!el || !result) return;
+    if (result.mode === "ai") {
+      showMode({ mode: "ai" });
+    } else if (result.ai_failed) {
+      el.classList.remove("ai");
+      el.textContent = "示範模式：AI 暫時休息中，不打分數";
+    }
+  }
+
   function showNotice(el, message) {
     if (!el) return;
     el.classList.remove("wait");
@@ -143,5 +158,5 @@
     if (notice && notice.dataset.wait === "1") showNotice(notice, "");
   }
 
-  window.ET = { esc: esc, countChars: countChars, api: api, meta: meta, records: records, showMode: showMode, showNotice: showNotice, setDemoNote: setDemoNote, startWait: startWait, stopWait: stopWait };
+  window.ET = { esc: esc, countChars: countChars, api: api, meta: meta, records: records, showMode: showMode, reportMode: reportMode, showNotice: showNotice, setDemoNote: setDemoNote, startWait: startWait, stopWait: stopWait };
 })();

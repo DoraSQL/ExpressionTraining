@@ -36,7 +36,7 @@
   .line:last-child { border-bottom: 3px double var(--rule); }
   .num { grid-row: span 3; font-size: 2.3rem; font-weight: 900; line-height: 1; color: var(--ink); position: relative; padding-top: 2px; }
   .num .mark { position: absolute; left: -4px; top: -6px; width: 2.9rem; height: 2.9rem; font-family: var(--hand); font-size: 2.5rem; line-height: 2.9rem; text-align: center; color: var(--red); pointer-events: none; }
-  .num .mark.ok { border: 3px solid var(--grid); border-radius: 50%; color: var(--grid); font-size: 1.6rem; transform: rotate(-6deg); }
+  .num .mark.ok { border: 3px solid var(--ink); border-radius: 50%; color: var(--ink); font-size: 1.6rem; transform: rotate(-6deg); }
   .num .mark.no { transform: rotate(6deg); }
   .line h3 { font-size: 1.05rem; margin: 0; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
   .line h3 small { font-weight: 400; font-size: .85rem; color: var(--soft); }
@@ -290,6 +290,7 @@
   function renderResult(result) {
     reviewed = true;
     var ai = result.mode === "ai";
+    ET.reportMode(result);
     $("lines").classList.add("reviewed");
     $("write-actions").hidden = true;
     $("after-actions").hidden = false;

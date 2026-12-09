@@ -259,6 +259,7 @@
     $("result").hidden = false;
 
     var ai = result.mode === "ai";
+    ET.reportMode(result);
     var cut = cutPositions($("summary").value, result.wordy);
     paint($("cells"), $("summary").value, cut);
 
