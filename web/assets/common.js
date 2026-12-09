@@ -90,6 +90,24 @@
     el.hidden = !message;
   }
 
+  /** AI 沒有回應時顯示的說明（四個練習頁共用，改文案只要改這裡）。 */
+  var AI_DOWN_TITLE = "今日免費變裝名額已滿 ✨";
+  var AI_DOWN_TEXT = "今天來換裝的主子太踴躍啦！目前先切換為「示範模式」讓你預覽效果，明天額度補充後歡迎再帶貓咪來玩喔！";
+
+  /** 示範模式說明：AI 失敗時顯示上面那段；一般示範模式顯示各頁自己的說明。 */
+  function setDemoNote(el, aiFailed, demoText) {
+    if (!el) return;
+    el.textContent = "";
+    if (aiFailed) {
+      var title = document.createElement("strong");
+      title.textContent = AI_DOWN_TITLE;
+      el.appendChild(title);
+      el.appendChild(document.createTextNode(AI_DOWN_TEXT));
+    } else {
+      el.textContent = demoText;
+    }
+  }
+
   var aiMode = false;
   var waitTimer = null;
 
@@ -125,5 +143,5 @@
     if (notice && notice.dataset.wait === "1") showNotice(notice, "");
   }
 
-  window.ET = { esc: esc, countChars: countChars, api: api, meta: meta, records: records, showMode: showMode, showNotice: showNotice, startWait: startWait, stopWait: stopWait };
+  window.ET = { esc: esc, countChars: countChars, api: api, meta: meta, records: records, showMode: showMode, showNotice: showNotice, setDemoNote: setDemoNote, startWait: startWait, stopWait: stopWait };
 })();

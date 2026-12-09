@@ -329,9 +329,7 @@
 
     $("result-title").textContent = verdictTitle(result, ai);
     $("demo-note").hidden = ai;
-    $("demo-note").textContent = result.ai_failed
-      ? "AI 這次沒有回應，句數檢查照常；先用右邊的參考寫法自己對照。"
-      : "現在是示範模式：句數檢查是真的，但不打分數。用右邊的參考寫法對照自己的三句。";
+    ET.setDemoNote($("demo-note"), result.ai_failed, "現在是示範模式：句數檢查是真的，但不打分數。用右邊的參考寫法對照自己的三句。");
     $("comment").textContent = result.comment || "";
     $("comment").hidden = !result.comment;
     $("notes").innerHTML = noteHtml.join("");

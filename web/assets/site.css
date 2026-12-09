@@ -69,6 +69,8 @@ h2 { font-size: 1.9rem; margin-bottom: 12px; }
 
 /* 提示訊息（錯誤、次數上限、AI 失敗） */
 .notice { border-left: 3px solid var(--red); padding: 6px 0 6px 14px; color: var(--red); font-size: .95rem; margin: 14px 0; }
+.demo-note strong { display: block; color: var(--red); font-size: 1.02rem; margin-bottom: 2px; }
+.demo-note { line-height: 1.8; }
 .notice.wait { border-left-color: var(--grid); color: var(--soft); }
 .notice[hidden] { display: none; }
 

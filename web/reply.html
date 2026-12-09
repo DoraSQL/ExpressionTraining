@@ -314,9 +314,7 @@
       show("verdict", true);
     } else {
       show("verdict", false);
-      $("demo-note").textContent = result.ai_failed
-        ? "AI 這次沒有回應，先給你參考講法。等一下再送出一次，就會有分數和紅筆眉批。"
-        : "現在是示範模式：不打分數，也沒有逐句批改。可以對照右邊的參考講法，看看自己的回答差在哪。";
+      ET.setDemoNote($("demo-note"), result.ai_failed, "現在是示範模式：不打分數，也沒有逐句批改。可以對照右邊的參考講法，看看自己的回答差在哪。");
     }
     $("reaction").textContent = result.reaction || "";
     show("reaction-box", !!result.reaction);
