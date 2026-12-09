@@ -113,6 +113,8 @@
 - 使用者在線上版試「接話練習」，送出後出現「AI 這次沒有回應」。我用 API 重現：約 46 秒後回 `mode:demo, ai_failed:true`（連續兩次）。代表線上版呼叫 Gemini 失敗或逾時，**不是網路慢**。
 - **原因（已查明）：** 看 Render Logs 加本機實測。①程式挑模型時依名字倒序排，挑到免費方案額度是 0 的 `omni` 系列（429）；②一般 `flash` 模型批改這題要 45～88 秒（實測 `gemini-3.8-flash` 61 秒、`3.7-flash` 86 秒、`3.5-flash` 45 秒），超過 `TIMEOUT_MS`（25 秒）就 504。金鑰本身是有效的。
 - **修法：** `backend/llm.py` 新增 `rank_models`，跳過 omni／preview／tts／image／latest／pro 等，先用 `flash-lite`（實測 `3.5-flash-lite` 約 3～4 秒、`3.1-flash-lite` 約 2.5 秒），再用一般 flash；新增 `tests/test_llm_pick.py`（共 140 個測試）。本機用真金鑰跑 `evaluate_reply` 成功，約 3～5 秒、分數與評語合理。
+- **自動挑模型（2026-12-09 加）：** `backend/llm.py` 的 `ModelPool` 記住每個模型的狀況。壞掉的先躲開：404／額度為 0 躲 6 小時、一般 429 躲 2 分鐘、金鑰類錯誤躲 10 分鐘、503／逾時／空回應第一次躲 1 分鐘（連續失敗加倍，上限 10 分鐘）；成功的排最前面；模型清單每 30 分鐘重新抓一次（`REFRESH_SECONDS`）；單一模型最多等 15 秒（`TIMEOUT_MS`）、一次請求總共最多等 35 秒（`TOTAL_BUDGET_S`）、最多試 4 個（`MAX_MODELS_TO_TRY`）。全部都在躲時，會硬挑最快恢復的那一個試。狀態存在記憶體，服務重啟就重來。測試 `tests/test_llm_pool.py`（假時鐘、假模型）。用真金鑰、故意把 omni 排第一實測：第一次請求多花 0.2 秒、之後都不再碰它，每次約 2 秒。
+- 這套機制**沒辦法解決**：Render 免費方案閒置休眠（第一次開約 1 分鐘）、Gemini 全部模型同時掛掉、免費額度每日用完。前兩者要靠外部定時 ping 或付費方案，後者要等隔天或升級 API 方案：不確定使用者要不要做。
 - 注意：`gemini-2.5-flash`、`gemini-2.5-flash-lite` 對新用戶已 404 下架，不要手動設成 `GEMINI_MODEL`。模型清單會隨時間變，若又變慢，先看 Render Logs 的「模型 … 失敗」行。
 - 本機 Python 連 Google 曾出現 `CERTIFICATE_VERIFY_FAILED`（本機憑證問題，不影響 Render）；測試時是把 Windows 憑證匯出成 PEM 並設 `SSL_CERT_FILE`。**沒有查明本機憑證問題的根本原因：不確定。**
 - 「換一題」（長話短說、三句話、所以呢）也會請 AI 現寫題目，以前只有標題小字變「換題中⋯⋯」，看起來像當機。現在按鈕變「AI 出題中⋯⋯」、停用，下方顯示已等待秒數（`ET.startWait(buttons, notice, demoLabel, "出題")`，第一個參數可傳按鈕陣列；`ET.stopWait` 會把按鈕文字還原）。真 AI 出題實測約 2～8 秒（`3.5-flash-lite` 偶爾回 503，會自動換下一個模型）。用假 AI 延遲 3 秒、Playwright 驅動 Edge 驗證過三個頁面。
