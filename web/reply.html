@@ -387,8 +387,8 @@
     }
     var button = $("submit");
     button.disabled = true;
-    button.textContent = "教練批改中⋯⋯";
     ET.showNotice($("notice"), "");
+    ET.startWait(button, $("notice"), "教練批改中⋯⋯");
     try {
       var result = await ET.api("/api/reply", {
         scene_id: scene.id,
@@ -402,6 +402,7 @@
     } catch (error) {
       ET.showNotice($("notice"), error.message);
     } finally {
+      ET.stopWait($("notice"));
       button.disabled = false;
       button.textContent = "交給教練改";
     }

@@ -359,8 +359,8 @@
     }
     var button = $("submit");
     button.disabled = true;
-    button.textContent = "批改中⋯⋯";
     ET.showNotice($("notice"), "");
+    ET.startWait(button, $("notice"), "批改中⋯⋯");
     try {
       var body = { what: cleaned("what"), why: cleaned("why"), ask: cleaned("ask") };
       if (topic.id != null) body.topic_id = topic.id; else { body.topic_text = topic.content; body.topic_to = topic.to; }
@@ -368,6 +368,7 @@
     } catch (error) {
       ET.showNotice($("notice"), error.message);
     } finally {
+      ET.stopWait($("notice"));
       button.disabled = false;
       button.textContent = "交卷";
     }

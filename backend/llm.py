@@ -7,11 +7,15 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
+import time
 from typing import Callable, Optional
 
 LLM = Callable[[str], str]
+
+log = logging.getLogger("expression.llm")
 
 MAX_MODELS_TO_TRY = 3
 TIMEOUT_MS = 25_000
@@ -66,8 +70,9 @@ def _pick_models(client) -> list[str]:
         for name in flash + rest:
             if name not in chosen:
                 chosen.append(name)
-    except Exception:
-        pass
+    except Exception as error:
+        log.warning("列出 Gemini 模型失敗：%s: %s", type(error).__name__, error)
+    log.info("將依序嘗試的模型：%s", chosen[:MAX_MODELS_TO_TRY])
     return chosen[:MAX_MODELS_TO_TRY]
 
 
@@ -93,6 +98,7 @@ def make_gemini_llm(api_key: str) -> Optional[LLM]:
             raise LLMError("找不到可用的 Gemini 模型")
         last_error: Exception | None = None
         for name in list(state["models"]):
+            started = time.monotonic()
             try:
                 response = client.models.generate_content(model=name, contents=prompt, config=config)
                 text = getattr(response, "text", None)
@@ -103,6 +109,9 @@ def make_gemini_llm(api_key: str) -> Optional[LLM]:
                     return text
             except Exception as error:  # 換下一個模型再試
                 last_error = error
+                log.warning("模型 %s 失敗（%.1f 秒）：%s: %s", name, time.monotonic() - started, type(error).__name__, error)
+                continue
+            log.warning("模型 %s 回了空內容（%.1f 秒）", name, time.monotonic() - started)
         raise LLMError(f"AI 暫時連不上：{last_error}")
 
     return call
