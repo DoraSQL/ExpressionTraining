@@ -47,3 +47,5 @@ venv/
 Thumbs.db
 .DS_Store
 
+# 交接文件只留本機，不上傳
+HANDOVER.md
