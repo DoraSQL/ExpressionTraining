@@ -5,7 +5,9 @@
 一個練習「接話」、「長話短說」、「三句話說清楚」和「補一句所以呢」的網站：對方丟來一句不好接的話，你回一句，AI 在你的句子上畫線、寫眉批、打分數，再示範一個更好的說法；或是把一段亂成一團的職場狀況，寫進一百五十格的稿紙裡；或是只准用三句話，把一件事講到對方能立刻回你；或是看完一段只有事實的話，補上一句「所以呢」。
 
 🔗  **線上體驗網址（已部署真AI）**：
-    https://dorasql-expressiontraining-app-okbaaz.streamlit.app/
+    https://expression-training.onrender.com/
+
+（免費方案閒置後會休眠，第一次開啟可能要等約 50 秒。）
 
 
 ![首頁](docs/screenshots/home.png)
