@@ -43,17 +43,17 @@
   .line textarea { width: 100%; min-height: 3.6em; border: 0; border-bottom: 2px solid var(--ink); background: transparent; font-family: var(--hand); font-size: 1.2rem; line-height: 1.8; padding: 4px 2px; resize: none; outline: 0; color: var(--ink); margin-top: 2px; }
   .line textarea:focus { border-bottom-color: var(--red); }
   .line .count { font-size: .82rem; color: var(--soft); margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .line .count.good { color: var(--grid); font-weight: 600; }
+  .line .count.good { color: var(--ink); font-weight: 600; }
   .line .count.bad { color: var(--red); font-weight: 600; }
   .line .mine { display: none; font-family: var(--hand); font-size: 1.25rem; line-height: 2.2; margin: 2px 0 0; overflow-wrap: anywhere; }
   .line .mine u { text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-  .line .mine u.good { text-decoration-color: var(--grid); }
+  .line .mine u.good { text-decoration-color: var(--ink); }
   .line .mine sup { font-size: .8rem; color: var(--red); font-family: var(--serif); font-weight: 600; margin-left: 2px; }
-  .line .mine sup.good { color: var(--grid); }
+  .line .mine sup.good { color: var(--ink); }
   .line .why { display: none; font-family: var(--hand); color: var(--red); font-size: 1.05rem; line-height: 1.7; margin: 4px 0 0; }
   .lines.reviewed textarea, .lines.reviewed .count { display: none; }
   .lines.reviewed .mine, .lines.reviewed .why { display: block; }
-  .line.passed .why { color: var(--grid); }
+  .line.passed .why { color: var(--ink); }
   .line.marked .num { color: transparent; }
 
   .stamp { position: absolute; right: -8px; top: -30px; width: 92px; height: 92px; border: 3px solid var(--red); border-radius: 8px; color: var(--red); background: rgba(252, 247, 236, .88); display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(8deg); line-height: 1.1; pointer-events: none; }
@@ -68,7 +68,7 @@
   .comment { margin: 0 0 22px; }
   ul.margin { list-style: none; padding: 0; margin: 0 0 22px; font-family: var(--hand); font-size: 1.08rem; line-height: 1.7; }
   ul.margin li { padding: 8px 0 8px 1.8em; text-indent: -1.8em; border-top: 1px solid var(--hair); color: var(--red); }
-  ul.margin li.good { color: var(--grid); }
+  ul.margin li.good { color: var(--ink); }
   .tip { font-family: var(--hand); font-size: 1.25rem; color: var(--red); margin: 0; }
   table.score { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
   table.score td { padding: 8px 0; border-bottom: 1px solid var(--hair); }
@@ -128,7 +128,7 @@
         <p class="label">規則</p>
         <ul class="rules">
           <li><i class="no">一</i><div><strong>剛好<em>三格</em></strong><span>每一格只能寫一句話。</span></div></li>
-          <li><i class="no">二</i><div><strong>一句話怎麼算？</strong><span>中間只能用逗號，不能出現句號、問號、驚嘆號。</span></div></li>
+          <li><i class="no">二</i><div><strong>一句話怎麼算？</strong><span>中間只能用逗號，不能出現句號、問號、驚嘆號、分號。</span></div></li>
           <li><i class="no">三</i><div><strong>第三句要<em>提出請求</em></strong><span>對方可以答應或拒絕的那種。</span></div></li>
         </ul>
       </aside>

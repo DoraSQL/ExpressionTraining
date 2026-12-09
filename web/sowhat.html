@@ -38,15 +38,15 @@
   .slot textarea { width: 100%; min-height: 4.4em; border: 0; border-bottom: 2px solid var(--ink); background: transparent; font-family: var(--hand); font-size: 1.25rem; line-height: 1.8; padding: 4px 2px; resize: none; outline: 0; color: var(--ink); margin-top: 6px; }
   .slot textarea:focus { border-bottom-color: var(--red); }
   .slot .count { font-size: .82rem; color: var(--soft); margin-top: 4px; font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; gap: 12px; }
-  .slot .count .sent.good { color: var(--grid); font-weight: 600; }
+  .slot .count .sent.good { color: var(--ink); font-weight: 600; }
   .slot .count .sent.bad { color: var(--red); font-weight: 600; }
   .slot .mine { display: none; font-family: var(--hand); font-size: 1.3rem; line-height: 2.2; margin: 6px 0 0; overflow-wrap: anywhere; }
   .slot .mine u { text-decoration-color: var(--red); text-decoration-thickness: 2px; text-underline-offset: 6px; }
-  .slot .mine u.good { text-decoration-color: var(--grid); }
+  .slot .mine u.good { text-decoration-color: var(--ink); }
   .slot .mine sup { font-size: .8rem; color: var(--red); font-family: var(--serif); font-weight: 600; margin-left: 2px; }
-  .slot .mine sup.good { color: var(--grid); }
+  .slot .mine sup.good { color: var(--ink); }
   .slot .verdict { display: none; font-family: var(--hand); color: var(--red); font-size: 1.05rem; line-height: 1.7; margin: 4px 0 0; }
-  .slot.passed .verdict { color: var(--grid); }
+  .slot.passed .verdict { color: var(--ink); }
   .slot.reviewed { padding-right: 3.4rem; }
   .slot.reviewed textarea, .slot.reviewed .count { display: none; }
   .slot.reviewed .mine, .slot.reviewed .verdict { display: block; }
@@ -66,7 +66,7 @@
   .comment { margin: 0 0 22px; }
   ul.margin { list-style: none; padding: 0; margin: 0 0 22px; font-family: var(--hand); font-size: 1.08rem; line-height: 1.7; }
   ul.margin li { padding: 8px 0 8px 1.8em; text-indent: -1.8em; border-top: 1px solid var(--hair); color: var(--red); }
-  ul.margin li.good { color: var(--grid); }
+  ul.margin li.good { color: var(--ink); }
   .tip { font-family: var(--hand); font-size: 1.25rem; color: var(--red); margin: 0; }
   table.score { width: 100%; border-collapse: collapse; margin-bottom: 8px; }
   table.score td { padding: 8px 0; border-bottom: 1px solid var(--hair); }
@@ -119,7 +119,7 @@
         <p class="meta"><button class="textlink" id="new-topic" type="button">換一題</button></p>
         <p class="label">規則</p>
         <ul class="rules">
-          <li><i class="no">一</i><div><strong>只補<em>一句話</em></strong><span>中間可以用逗號，但不能出現句號、問號、驚嘆號。</span></div></li>
+          <li><i class="no">一</i><div><strong>只補<em>一句話</em></strong><span>中間可以用逗號，但不能出現句號、問號、驚嘆號、分號。</span></div></li>
           <li><i class="no">二</i><div><strong>要說<em>結論或建議</em></strong><span>不是把事實再講一遍。</span></div></li>
           <li><i class="no">三</i><div><strong>讓對方<em>知道怎麼辦</em></strong><span>對方聽完，要清楚接下來做什麼。</span></div></li>
         </ul>
