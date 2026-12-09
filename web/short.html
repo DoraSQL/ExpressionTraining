@@ -342,6 +342,8 @@
   async function newStory() {
     var buttons = [$("new-story"), $("next")];
     buttons.forEach(function (b) { b.disabled = true; });
+    ET.showNotice($("notice"), "");
+    ET.startWait(buttons, $("notice"), "換題中⋯⋯", "出題");
     $("story-title").textContent = "換題中⋯⋯";
     try {
       showStory(await ET.api("/api/story", { current_id: story ? story.id : null }));
@@ -352,6 +354,7 @@
       $("story-title").textContent = story ? story.title : "";
       ET.showNotice($("notice"), error.message);
     } finally {
+      ET.stopWait($("notice"));
       buttons.forEach(function (b) { b.disabled = false; });
     }
   }

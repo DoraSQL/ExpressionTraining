@@ -93,17 +93,24 @@
   var aiMode = false;
   var waitTimer = null;
 
-  /** 送出後開始等待：按鈕改字；AI 模式再顯示「已等待幾秒」，免得網路慢時以為網站當掉。 */
-  function startWait(button, notice, demoLabel) {
+  var waitSaved = [];
+
+  /**
+   * 送出後開始等待：按鈕改字；AI 模式再顯示「已等待幾秒」，免得網路慢時以為網站當掉。
+   * button 可以是一個按鈕或一串按鈕；verb 是動作名稱（預設「批改」，換題用「出題」）。
+   */
+  function startWait(button, notice, demoLabel, verb) {
     stopWait(notice);
-    button.textContent = aiMode ? "AI 批改中⋯⋯" : demoLabel;
+    verb = verb || "批改";
+    waitSaved = [].concat(button).map(function (b) { return { el: b, label: b.textContent }; });
+    waitSaved.forEach(function (item) { item.el.textContent = aiMode ? "AI " + verb + "中⋯⋯" : demoLabel; });
     if (!aiMode || !notice) return;
     var started = Date.now();
     function tick() {
       var seconds = Math.floor((Date.now() - started) / 1000);
       notice.classList.add("wait");
       notice.dataset.wait = "1";
-      notice.textContent = "AI 批改中，通常需要 10～30 秒，請耐心等候（已等待 " + seconds + " 秒）⋯⋯";
+      notice.textContent = "AI " + verb + "中，通常需要 10～30 秒，請耐心等候（已等待 " + seconds + " 秒）⋯⋯";
       notice.hidden = false;
     }
     tick();
@@ -113,6 +120,8 @@
   /** 結束等待：停掉計時，並收起等待訊息（不會蓋掉錯誤訊息）。 */
   function stopWait(notice) {
     if (waitTimer) { clearInterval(waitTimer); waitTimer = null; }
+    waitSaved.forEach(function (item) { item.el.textContent = item.label; });
+    waitSaved = [];
     if (notice && notice.dataset.wait === "1") showNotice(notice, "");
   }
 

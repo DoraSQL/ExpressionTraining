@@ -332,6 +332,8 @@
   async function newTopic() {
     var buttons = [$("new-topic"), $("next")];
     buttons.forEach(function (b) { b.disabled = true; });
+    ET.showNotice($("notice"), "");
+    ET.startWait(buttons, $("notice"), "換題中⋯⋯", "出題");
     $("topic-title").textContent = "換題中⋯⋯";
     try {
       showTopic(await ET.api("/api/sowhat/topic", { current_id: topic ? topic.id : null }));
@@ -342,6 +344,7 @@
       $("topic-title").textContent = topic ? topic.title : "";
       ET.showNotice($("notice"), error.message);
     } finally {
+      ET.stopWait($("notice"));
       buttons.forEach(function (b) { b.disabled = false; });
     }
   }
