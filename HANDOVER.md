@@ -116,6 +116,7 @@
 - 注意：`gemini-2.5-flash`、`gemini-2.5-flash-lite` 對新用戶已 404 下架，不要手動設成 `GEMINI_MODEL`。模型清單會隨時間變，若又變慢，先看 Render Logs 的「模型 … 失敗」行。
 - 本機 Python 連 Google 曾出現 `CERTIFICATE_VERIFY_FAILED`（本機憑證問題，不影響 Render）；測試時是把 Windows 憑證匯出成 PEM 並設 `SSL_CERT_FILE`。**沒有查明本機憑證問題的根本原因：不確定。**
 - 「換一題」（長話短說、三句話、所以呢）也會請 AI 現寫題目，以前只有標題小字變「換題中⋯⋯」，看起來像當機。現在按鈕變「AI 出題中⋯⋯」、停用，下方顯示已等待秒數（`ET.startWait(buttons, notice, demoLabel, "出題")`，第一個參數可傳按鈕陣列；`ET.stopWait` 會把按鈕文字還原）。真 AI 出題實測約 2～8 秒（`3.5-flash-lite` 偶爾回 503，會自動換下一個模型）。用假 AI 延遲 3 秒、Playwright 驅動 Edge 驗證過三個頁面。
+- 「規則」區塊（`sowhat.html`、`three.html` 左欄）改版：每條拆成圓圈編號＋粗體重點（關鍵詞紅色）＋一行灰色補充說明，文案同時改短。樣式在各頁自己的 `<style>`（`.rules`、`.no`），兩頁要一起改。桌面 1375 與手機 375 寬用 Playwright 截圖檢查過，無溢出；`three.html` 只檢查溢出，沒有逐項看截圖：不確定。
 - 前端加等待提示：`web/assets/common.js` 新增 `ET.startWait` / `ET.stopWait`，四個練習頁送出後按鈕改「AI 批改中⋯⋯」，下方顯示「AI 批改中，通常需要 10～30 秒，請耐心等候（已等待 N 秒）⋯⋯」，結束自動收起；示範模式不顯示秒數。頁尾的「AI 批改中」其實是模式標籤（一直顯示），不是載入狀態。
 - 用 Playwright 驅動 Edge 搭配故意延遲 4 秒的假 AI 驗證過接話練習頁；**其他三頁（短、三句、所以呢）只改了同樣的程式，沒有逐頁實測**：不確定。
 

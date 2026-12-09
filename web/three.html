@@ -20,9 +20,13 @@
   .topic .to { display: inline-block; font-size: .85rem; color: var(--red); border: 1px solid var(--red); border-radius: 999px; padding: 0 12px; margin: 0 0 12px; line-height: 1.7; }
   .topic .text { font-size: .95rem; line-height: 1.9; color: var(--body); border-left: 3px solid var(--grid); padding-left: 12px; margin: 0; text-align: justify; }
   .topic .meta { margin: 10px 0 22px; font-size: .85rem; color: var(--soft); text-align: right; }
-  .rules { list-style: none; margin: 0; padding: 0; font-size: .92rem; }
-  .rules li { padding: 7px 0; border-top: 1px solid var(--hair); color: var(--body); }
-  .rules b { color: var(--red); margin-right: .4em; }
+  .rules { list-style: none; margin: 0; padding: 0; }
+  .rules li { display: flex; gap: 12px; align-items: flex-start; padding: 14px 0; border-top: 1px solid var(--hair); }
+  .rules li:first-child { border-top: 2px solid var(--rule); }
+  .rules .no { flex: none; width: 26px; height: 26px; line-height: 24px; text-align: center; border: 1.5px solid var(--red); border-radius: 50%; color: var(--red); font-weight: 700; font-size: .9rem; margin-top: 2px; }
+  .rules strong { display: block; font-size: 1.02rem; line-height: 1.55; color: var(--ink); }
+  .rules em { font-style: normal; color: var(--red); }
+  .rules span { display: block; font-size: .9rem; line-height: 1.7; color: var(--soft); margin-top: 2px; }
 
   /* 三條稿線：一行一句 */
   .lines-wrap { position: relative; }
@@ -123,9 +127,9 @@
         <p class="meta"><button class="textlink" id="new-topic" type="button">換一題</button></p>
         <p class="label">規則</p>
         <ul class="rules">
-          <li><b>一</b>剛好三格，每一格只能一句話。</li>
-          <li><b>二</b>一句話的意思是：中間只能用逗號，不能出現句號、問號、驚嘆號。</li>
-          <li><b>三</b>第三句要有「對方可以答應或拒絕」的請求。</li>
+          <li><i class="no">一</i><div><strong>剛好<em>三格</em></strong><span>每一格只能寫一句話。</span></div></li>
+          <li><i class="no">二</i><div><strong>一句話怎麼算？</strong><span>中間只能用逗號，不能出現句號、問號、驚嘆號。</span></div></li>
+          <li><i class="no">三</i><div><strong>第三句要<em>提出請求</em></strong><span>對方可以答應或拒絕的那種。</span></div></li>
         </ul>
       </aside>
 
