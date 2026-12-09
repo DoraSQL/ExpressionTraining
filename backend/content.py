@@ -262,6 +262,7 @@ REPLY_PROMPT = """你是一位溝通教練，正在批改學員的「接話」�
   "next_hint": "{next_hint_rule}"
 }}
 annotations 給 1 到 3 個；quote 必須是學員回覆裡真的出現過的連續文字。
+kind 只能是 good 或 fix：note 是在稱讚這一段做得好，就一定要標 good；note 是在指出不足或建議修改，才標 fix。
 """
 
 SUMMARY_PROMPT = """你是一位表達教練，正在批改學員的「長話短說」練習：把一段職場狀況濃縮成 {limit} 字以內。請用繁體中文、口氣溫和但直接，稱呼學員為「你」。
@@ -315,12 +316,13 @@ THREE_PROMPT = """你是一位表達教練，正在批改學員的「三句話�
   "ask": {{"score": 0, "note": "同上"}},
   "comment": "給學員的整體評語，約 60 字，先講做得好的，再講最該改的一點",
   "annotations": [
-    {{"part": "what、why 或 ask 其中之一", "quote": "從該句裡原封不動抄下來的一小段（2 到 15 個字）", "note": "這一段好在哪，或可以怎麼改，約 25 字"}}
+    {{"part": "what、why 或 ask 其中之一", "quote": "從該句裡原封不動抄下來的一小段（2 到 15 個字）", "kind": "good 或 fix", "note": "這一段好在哪，或可以怎麼改，約 25 字"}}
   ],
   "reference": {{"what": "示範第一句", "why": "示範第二句", "ask": "示範第三句"}},
   "tip": "一句好記的口訣，20 字以內"
 }}
 annotations 給 1 到 3 個；quote 必須是對應那一句裡真的出現過的連續文字。
+kind 只能是 good 或 fix：note 是在稱讚這一段做得好，就一定要標 good；note 是在指出不足或建議修改，才標 fix。
 reference 的每一句都必須只有一個句號（或問號）結尾，各 60 字以內，不能把兩句話塞進同一格。
 """
 
@@ -359,6 +361,7 @@ SOWHAT_PROMPT = """你是一位表達教練，正在批改學員的「補一句�
   "tip": "一句好記的口訣，20 字以內"
 }}
 annotations 給 1 到 3 個；quote 必須是學員那一句裡真的出現過的連續文字。
+kind 只能是 good 或 fix：note 是在稱讚這一段做得好，就一定要標 good；note 是在指出不足或建議修改，才標 fix。
 """
 
 SOWHAT_TOPIC_PROMPT = """請寫一個繁體中文的職場小狀況題，讓學員練習「補一句所以呢」。
