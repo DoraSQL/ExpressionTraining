@@ -49,3 +49,5 @@ Thumbs.db
 
 # 交接文件只留本機，不上傳
 HANDOVER.md
+# 每日工作紀錄只留本機，不上傳
+SESSION_LOG_*.md
