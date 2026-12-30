@@ -195,3 +195,6 @@ tests/         自動測試
 ## 授權
 
 [MIT License](LICENSE)
+
+😺 如果覺得這個專案還不錯，歡迎幫我點一顆 ⭐ Star！  
+😺 If you find this project helpful, feel free to leave a ⭐ Star!
